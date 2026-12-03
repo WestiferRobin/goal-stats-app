@@ -18,3 +18,9 @@ it('discards a stale response when a new keyed team is selected',async()=>{
  let finish!: (r:Response)=>void;vi.stubGlobal('fetch',vi.fn(async(url:string)=>url.includes('/1/')?new Promise<Response>(r=>{finish=r}):Response.json({...summary,team_id:2,name:'Norway',goals_for:91,goal_difference:41})));
  const view=render(<TeamSummaryCard key={1} team={team}/>);view.rerender(<TeamSummaryCard key={2} team={{...team,team_id:2,name:'Norway'}}/>);await screen.findByText('91');finish(Response.json(summary));await waitFor(()=>expect(screen.queryByText('90')).toBeNull());
 });
+it('retries only the failed summary while the other team remains available',async()=>{
+ let fail=true;const fetch=vi.fn(async(url:string)=>url.includes('/1/')?Response.json(fail?{detail:'Summary unavailable'}:summary,{status:fail?503:200}):Response.json({...summary,team_id:2,name:'Norway'}));vi.stubGlobal('fetch',fetch);
+ render(<><TeamSummaryCard team={team}/><TeamSummaryCard team={{...team,team_id:2,name:'Norway'}}/></>);
+ const retry=await screen.findByRole('button',{name:'Retry China summary'});await screen.findByText('60');fail=false;
+ retry.click();await waitFor(()=>expect(screen.getAllByText('60')).toHaveLength(2));expect(fetch.mock.calls.filter(([url])=>url.includes('/2/'))).toHaveLength(1);
+});

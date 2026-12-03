@@ -1,39 +1,40 @@
-# Analytics — Advanced Analysis
+# Analytics — implemented analysis and research workflows
 
-## Ownership
+`/analytics` composes MatchAnalytics, TournamentPanel and BacktestingPanel in the
+shared shell. Their three hooks own request/state/cancellation/recovery; result and
+revision-chart components render outputs. API/domain boundaries remain separate.
 
-Present stable analysis beyond the basic prediction result without blocking the core workflow.
+Match analysis accepts a validated preview or immutable saved prediction, plus
+scenario-scoped paginated history. Mixed v1/v2 results are not recalculated.
+Generation time is not match-minute order. Attack pressure is not a contract field.
 
-Product route: `/analytics`. The view displays prediction outputs and saved
-scenario history. See the [feature map](../README.md).
+Tournament simulation calls POST `/api/football/competitions/simulate`. It supports
+ordered 4/8/16/32-team brackets, explicit hypothetical strengths, bounded run counts
+and deterministic seeds. Backtesting calls POST `/api/football/evaluations/backtests`
+with approved evidence and explicit evaluation modes/assumption packages. Both are
+implemented, not placeholders. Research metrics are not prospective validation;
+strict historical evaluation does not currently establish validated accuracy.
 
-## Phase 1 scope
+Public resource clients from Teams and Predictions supply catalog names and saved
+results/history. Analytics owns tournament/backtesting clients and pure request
+builders/decoders. Backend prediction mathematics remains on the server.
 
-- Provide a limited analytics view or a clearly labeled preview.
-- Expose only stable, demonstrable analysis; possible content includes momentum and saved probability, possession, or expected-goal trends.
+See [architecture](../../../docs/architecture.md) for shared layer responsibilities.
 
-## Data and current backend
+## Integration
 
-Prediction responses include momentum. `GET /api/football/predictions/{id}` loads
-an immutable saved result. `GET /api/football/scenarios/{id}/predictions` provides
-scenario-scoped history with limit/offset pagination. Analytics also accepts an
-unsaved preview; it does not call backtest or tournament-simulation endpoints.
+GET `/api/football/predictions/{id}` loads saved analytics; GET `/api/football/scenarios/{id}/predictions?limit=50&offset=...` loads paginated history. Existing routes accept prediction_id or scenario_id queries. Validated temporary previews may be displayed without fake saved history. `tournament.ts` calls POST `/api/football/competitions/simulate` with explicit strengths and ordered bracket inputs.
 
-## Implementation notes
+`backtesting.ts` calls POST `/api/football/evaluations/backtests` with validated dataset/model/mode inputs. Both are implemented; neither sends retired prototype requests.
 
-Attack pressure is not in the current prediction contract. Saved history is scoped
-by scenario ID, not team pair, and supports mixed v1/v2 results without recalculation.
-Do not present these charts as verified accuracy or calibrated forecasts.
+## Data and presentation invariants
 
-## Feature structure
+Existing charts read model values from SavedPrediction.output, match state and strength assumptions from input_snapshot, and timestamps from generated_at. Each newest-first page is reversed for chronological charts. These are saved hypothetical scenario revisions, not historical match telemetry; generation order need not follow match-minute order. Nullable catalog ratings and ranks stay unavailable; no presets or accuracy claims are fabricated.
 
-- [components/](components/README.md): React view composition and interaction.
-- [domain/](domain/README.md): feature types, state, validation, and transformations.
-- [api/](api/README.md): endpoint calls and response handling.
+## Presentation
 
-The folders document the implemented view and its validated API contracts.
-The Next page should import the view component rather than own its implementation.
+Render stable momentum and saved probability, possession, and expected-goal trends. Keep loading, empty-history, and unavailable states in the view. Attack pressure and accuracy must not be fabricated when the API lacks them.
 
-## Later scope
+## Entry points and verification
 
-Historical analytics, a proper backtesting dashboard, accuracy metrics, tournament simulations, model comparison, and larger datasets.
+`views/analytics-view.tsx` composes the shared shell and feature presentation. The Next.js route delegates to that view; its component tests are colocated. Use [frontend testing](../../../docs/testing.md) for real workflow verification and [architecture](../../../docs/architecture.md) for shared boundaries. The accepted visual reference is `analytics-view.png` in the separately distributed `assets/goal-stats-wireframes.zip`.

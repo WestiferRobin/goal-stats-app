@@ -67,58 +67,58 @@ test('Teams shows all accepted totals, selection changes and real history pagina
  for(const [label,value] of Object.entries({'Matches played':54,Wins:41,Draws:9,Losses:4,'Goals scored':142,'Goals conceded':39,'Goal difference':103,'World Cup appearances':9})){
   await expect(summary.locator('dl > div').filter({has:page.getByText(label,{exact:true})}).getByRole('definition')).toHaveText(String(value));
  }
- await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
+ await page.getByRole('tab',{name:'Head-to-head & history'}).click();await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
  const next=page.waitForResponse(r=>r.url().includes('/matches/insights?')&&r.url().includes('offset=50'));
- await page.getByRole('button',{name:'Next history page'}).click();expect((await (await next).json()).team1_history).toHaveLength(4);
- await expect(page.getByRole('button',{name:'Next history page'})).toBeDisabled();await expect(summary.getByText('54',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Previous history page'}).click();await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
- await page.getByRole('button',{name:'Next history page'}).click();await expect(page.getByText(/History page 2/)).toBeVisible();
+ await page.getByRole('tab',{name:'Head-to-head & history'}).click();await page.getByRole('button',{name:'Next history page'}).click();expect((await (await next).json()).team1_history).toHaveLength(4);
+ await page.getByRole('tab',{name:'Head-to-head & history'}).click();await expect(page.getByRole('button',{name:'Next history page'})).toBeDisabled();await page.getByRole('tab',{name:'Comparison',exact:true}).click();await expect(summary.getByText('54',{exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Head-to-head & history'}).click();await page.getByRole('button',{name:'Previous history page'}).click();await page.getByRole('tab',{name:'Head-to-head & history'}).click();await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
+ await page.getByRole('tab',{name:'Head-to-head & history'}).click();await page.getByRole('button',{name:'Next history page'}).click();await expect(page.getByText(/History page 2/)).toBeVisible();
  await page.getByRole('combobox',{name:'Team 1',exact:true}).selectOption({label:'Spain'});
  await expect(page.getByText(/History page 1/)).toBeVisible();
- await expect(page.getByRole('region',{name:'Spain historical summary'}).getByText('14',{exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Comparison',exact:true}).click();await expect(page.getByRole('region',{name:'Spain historical summary'}).getByText('14',{exact:true})).toBeVisible();
 });
 
 test('Teams distinguishes delayed, empty and failed catalog responses',async({page})=>{
  let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});
  await page.route('**/api/football/catalog/teams',async route=>{await gate;await route.fulfill({json:[]});});
- await page.goto('/teams');await expect(page.getByText('Loading teams...')).toBeVisible();release();
- await expect(page.getByText('No teams are available. Comparison requires at least two teams.')).toBeVisible();
+ await page.goto('/teams');await expect(page.getByText('Loading teams...')).toBeVisible();await page.screenshot({path:'/artifacts/teams-loading.png',fullPage:true});release();
+ await expect(page.getByText('No teams are available. Comparison requires at least two teams.')).toBeVisible();await page.screenshot({path:'/artifacts/teams-empty.png',fullPage:true});
  await page.unrouteAll({behavior:'wait'});
  await page.route('**/api/football/catalog/teams',route=>route.fulfill({status:503,json:{detail:'Injected catalog failure'}}));
- await page.reload();await expect(page.getByRole('main').getByText('Injected catalog failure',{exact:true})).toBeVisible();await expect(page.getByText(/No teams are available/)).toHaveCount(0);
+ await page.reload();await expect(page.getByRole('main').getByText('Injected catalog failure',{exact:true})).toBeVisible();await expect(page.getByText(/No teams are available/)).toHaveCount(0);await page.screenshot({path:'/artifacts/teams-read-error.png',fullPage:true});
 });
 
 test('Teams ignores a delayed old page after selection and labels an empty later page',async({page})=>{
- await page.goto('/teams');await selectTeams(page);await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
+ await page.goto('/teams');await selectTeams(page);await page.getByRole('tab',{name:'Head-to-head & history'}).click();await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
  let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});let started!:()=>void;const received=new Promise<void>(resolve=>{started=resolve;});
  await page.route('**/api/football/catalog/matches/insights?**',async route=>{
   if(new URL(route.request().url()).searchParams.get('offset')!=='50')return route.continue();
   const response=await route.fetch();started();await gate;await route.fulfill({response});
  });
- await page.getByRole('button',{name:'Next history page'}).click();await received;
+ await page.getByRole('tab',{name:'Head-to-head & history'}).click();await page.getByRole('button',{name:'Next history page'}).click();await received;
  await page.getByRole('combobox',{name:'Team 1',exact:true}).selectOption({label:'Spain'});release();
- await expect(page.getByText(/History page 1/)).toBeVisible();await expect(page.getByRole('region',{name:'Spain historical summary'}).getByText('14',{exact:true})).toBeVisible();
+ await expect(page.getByText(/History page 1/)).toBeVisible();await page.getByRole('tab',{name:'Comparison',exact:true}).click();await expect(page.getByRole('region',{name:'Spain historical summary'}).getByText('14',{exact:true})).toBeVisible();
  await page.unrouteAll({behavior:'wait'});
- await selectTeams(page);await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
+ await selectTeams(page);await page.getByRole('tab',{name:'Head-to-head & history'}).click();await expect(page.getByRole('button',{name:'Next history page'})).toBeEnabled();
  await page.route('**/api/football/catalog/matches/insights?**',async route=>{
   const response=await route.fetch();const body=await response.json();
   await route.fulfill({response,json:body.offset===50?{...body,head_to_head:[],team1_history:[],team2_history:[]}:body});
  });
- await page.getByRole('button',{name:'Next history page'}).click();await expect(page.getByText('No matches on this page. Use Previous history page to see earlier records.')).toHaveCount(2);
+ await page.getByRole('tab',{name:'Head-to-head & history'}).click();await page.getByRole('button',{name:'Next history page'}).click();await expect(page.getByText('No matches on this page. Use Previous history page to see earlier records.')).toHaveCount(2);
  await expect(page.getByRole('button',{name:'Previous history page'})).toBeEnabled();
 });
 
 test('Matches filters real editions/teams and follows limit/offset through empty and failed pages',async({page})=>{
- await page.goto('/matches');const section=page.getByRole('region',{name:'Historical matches'});
+ await page.goto('/matches');await page.getByRole('tab',{name:'Historical results'}).click();const section=page.getByRole('region',{name:'Historical matches'});
  await expect(section.locator('li')).toHaveCount(50);
  const next=page.waitForResponse(r=>r.url().includes('/catalog/matches?')&&r.url().includes('offset=50'));
  await page.getByRole('button',{name:'Next page',exact:true}).click();expect((await next).url()).toContain('limit=50');await expect(section.locator('li')).toHaveCount(50);
  await page.getByRole('button',{name:'Previous page',exact:true}).click();await expect(page.getByText('Page 1',{exact:true})).toBeVisible();
  const edition=page.getByRole('combobox',{name:'Competition edition'});await edition.selectOption({label:"FIFA Women's World Cup · 2023"});
  await page.getByRole('combobox',{name:'Historical team'}).selectOption({label:'Spain'});await expect(section.locator('li')).toHaveCount(7);
- await edition.selectOption({label:"FIFA Women's World Cup · 1991"});await expect(page.getByText(/No historical matches on this page/)).toBeVisible();
+ await edition.selectOption({label:"FIFA Women's World Cup · 1991"});await expect(page.getByText(/No historical matches on this page/)).toBeVisible();await page.screenshot({path:"/artifacts/matches-empty-history.png",fullPage:true});
  await page.route('**/api/football/catalog/matches?**',route=>route.fulfill({status:503,json:{detail:'Injected match failure'}}));
- await edition.selectOption({label:"FIFA Women's World Cup · 1995"});await expect(page.getByText('Injected match failure')).toBeVisible();await expect(page.getByText(/No historical matches on this page/)).toHaveCount(0);
+ await edition.selectOption({label:"FIFA Women's World Cup · 1995"});await expect(page.getByText('Injected match failure')).toBeVisible();await page.screenshot({path:'/artifacts/matches-read-error.png',fullPage:true});await expect(page.getByText(/No historical matches on this page/)).toHaveCount(0);
 });
 
 for(const fixture of fixtures)test(`v2 minute ${fixture.minute} preview uses actual backend math and does not persist`,async({page,request})=>{
@@ -126,8 +126,8 @@ for(const fixture of fixtures)test(`v2 minute ${fixture.minute} preview uses act
  const result=await preview(page,fixture);expect(result).toEqual(fixture.output);
  for(const value of Object.values(result.probabilities) as number[])await expect(page.getByText(`${(value*100).toFixed(1)}%`,{exact:true}).first()).toBeVisible();
  await expect(page.getByText(`${result.confidence.percent.toFixed(1)}%`,{exact:true}).first()).toBeVisible();
- await expect(page.getByText(/Confidence is a heuristic/)).toBeVisible();
- await expect(page.getByText(fixture.minute>=90?/summarizes the supplied current score/:/nominal 90-minute horizon/)).toBeVisible();
+ await page.getByRole('tab',{name:'Inputs & reasoning',exact:true}).click();await expect(page.getByRole('tabpanel',{name:'Inputs & reasoning'}).getByText(/Confidence is a heuristic/)).toBeVisible();
+ await expect(page.getByRole('tabpanel',{name:'Inputs & reasoning'}).getByText(fixture.minute>=90?/summarizes the supplied current score/:/nominal 90-minute horizon/)).toBeVisible();
  expect(await api(request,'scenarios?limit=200')).toEqual(before);
 });
 
@@ -167,7 +167,7 @@ test('mixed v1/v2 history paginates to empty and restores both Predictions and A
 test('rejected creation and lost generation response preserve retry safeguards',async({page,request})=>{
  await preview(page);
  await page.route('**/api/football/scenarios',route=>route.fulfill({status:400,json:{detail:'Injected rejected save'}}));
- await page.getByRole('button',{name:'Save new scenario and prediction'}).click();await expect(page.getByText(/Injected rejected save.*preview is preserved/)).toBeVisible();
+ await page.getByRole('button',{name:'Save new scenario and prediction'}).click();await expect(page.getByText(/Injected rejected save.*preview is preserved/)).toBeVisible();await page.screenshot({path:'/artifacts/predictions-rejected-save.png',fullPage:true});
  await page.unrouteAll({behavior:'wait'});
  let generated=0;let scenarioId=0;
  await page.route(/\/api\/football\/scenarios\/\d+\/predictions$/,async route=>{
@@ -175,10 +175,10 @@ test('rejected creation and lost generation response preserve retry safeguards',
   generated++;scenarioId=Number(new URL(route.request().url()).pathname.split('/')[4]);
   const response=await route.fetch();expect(response.status()).toBe(201);await route.abort('failed');
  });
- await page.getByRole('button',{name:'Save new scenario and prediction'}).click();await expect(page.getByText(/Generation outcome is uncertain/)).toBeVisible();
+ await page.getByRole('button',{name:'Save new scenario and prediction'}).click();await expect(page.getByText(/Generation outcome is uncertain/)).toBeVisible();await page.screenshot({path:'/artifacts/predictions-uncertain-generation.png',fullPage:true});
  await expect(page.getByRole('button',{name:'Generate another saved prediction'})).toBeDisabled();expect(generated).toBe(1);
  await page.reload();await expect(page.getByText(/A prediction generation may have completed/)).toBeVisible();
- await expect(page.getByRole('button',{name:'Generate saved prediction',exact:true})).toBeDisabled();
+ await expect(page.getByRole('button',{name:'Generate saved prediction',exact:true})).toBeDisabled();await page.screenshot({path:'/artifacts/predictions-record-review.png',fullPage:true});
  expect(await api(request,`scenarios/${scenarioId}/predictions`)).toHaveLength(1);expect(generated).toBe(1);
 });
 
@@ -186,14 +186,14 @@ test('backend outage recovers without empty-data claims; invalid inputs are reje
  // This PID belongs to the server spawned in this isolated runner, never a host process.
  const pid=Number(readFileSync('/tmp/normalized-flask.pid','utf8'));process.kill(pid,'SIGTERM');
  try{
-  await page.goto('/teams');await expect(page.getByRole('main').getByText(/Football service is unavailable/)).toBeVisible();await expect(page.getByText(/No teams are available/)).toHaveCount(0);
+  await page.goto('/teams');await expect(page.getByRole('main').getByText(/Football service is unavailable/)).toBeVisible();await expect(page.getByText(/No teams are available/)).toHaveCount(0);await page.screenshot({path:'/artifacts/teams-read-error.png',fullPage:true});
  }finally{
   const fd=openSync('/artifacts/flask-recovery.log','a');
   const child=spawn('python',['-m','gunicorn','--chdir','/service','--bind','127.0.0.1:5100','--workers','1','main:create_app()'],{env:process.env,stdio:['ignore',fd,fd]});closeSync(fd);
   expect(child.pid).toBeDefined();writeFileSync('/tmp/normalized-flask.pid',String(child.pid));
   await expect.poll(async()=>{try{return (await request.get('http://127.0.0.1:5100/ready')).status();}catch{return 0;}},{timeout:15000}).toBe(200);
  }
- await page.reload();await expect(page.getByRole('combobox',{name:'Team 1',exact:true}).locator('option')).toHaveCount(44);
+ await page.getByRole('button',{name:'Retry teams',exact:true}).click();await expect(page.getByRole('combobox',{name:'Team 1',exact:true}).locator('option')).toHaveCount(44);await page.screenshot({path:'/artifacts/teams-in-page-recovery.png',fullPage:true});
  const response=await request.post('/api/football/predictions/preview',{data:{...fixtures[0].request,team1_id:owned.teams.China,team2_id:owned.teams.Norway,match_minute:121}});
  expect(response.status()).toBe(400);
 });
@@ -203,10 +203,10 @@ test('an owned scenario with no predictions has a truthful initial empty history
  const response=await request.post('/api/football/scenarios',{data:{...input,team1_id:owned.teams.China,team2_id:owned.teams.Norway}});
  expect(response.status()).toBe(201);const scenario=await response.json();
  await page.goto(`/predictions?scenario_id=${scenario.scenario_id}`);
- await expect(page.getByText(`No saved predictions exist for scenario #${scenario.scenario_id} yet.`)).toBeVisible();
+ await expect(page.getByText(`No saved predictions exist for scenario #${scenario.scenario_id} yet.`)).toBeVisible();await page.screenshot({path:'/artifacts/predictions-empty-history.png',fullPage:true});
  await expect(page.getByRole('button',{name:'Previous predictions'})).toBeDisabled();
  expect(await api(request,`scenarios/${scenario.scenario_id}/predictions`)).toEqual([]);
- await page.goto(`/analytics?scenario_id=${scenario.scenario_id}`);await expect(page.getByText(/no saved predictions yet/)).toBeVisible();
+ await page.goto(`/analytics?scenario_id=${scenario.scenario_id}`);await expect(page.getByText(/no saved predictions yet/)).toBeVisible();await page.screenshot({path:'/artifacts/analytics-empty-history.png',fullPage:true});
 });
 
 test('invalid browser minute cannot submit a preview',async({page})=>{
@@ -216,7 +216,7 @@ test('invalid browser minute cannot submit a preview',async({page})=>{
  const posts:string[]=[];page.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
  await page.getByRole('button',{name:'Generate Preview →'}).click();
  expect(await page.getByRole('spinbutton',{name:'Minute',exact:true}).evaluate((element:HTMLInputElement)=>element.validity.rangeOverflow)).toBe(true);
- expect(posts).toEqual([]);await expect(page).toHaveURL(/\/matches$/);
+ expect(posts).toEqual([]);await expect(page).toHaveURL(/\/matches$/);await page.screenshot({path:'/artifacts/matches-invalid-minute.png',fullPage:true});
 });
 
 test('shared pink actions meet normal-text contrast in every enabled state',async({page})=>{
@@ -240,4 +240,56 @@ test('shared pink actions meet normal-text contrast in every enabled state',asyn
    }
   }
  }
+});
+
+test('catalog detail operations return the selected real catalog identities without writes', async ({request}) => {
+ const teams = await api(request, 'catalog/teams');
+ const team = await api(request, `catalog/teams/${teams[0].team_id}`);
+ expect(team).toEqual(teams[0]);
+ const matches = await api(request, 'catalog/matches?limit=1&offset=0');
+ expect(matches).toHaveLength(1);
+ const match = await api(request, `catalog/matches/${matches[0].match_id}`);
+ expect(match).toEqual(matches[0]);
+ writeFileSync('/artifacts/catalog-detail-probes.json', JSON.stringify({
+  teams: {method:'GET', status:200, team_id:team.team_id, matchesCatalog:true},
+  matches: {method:'GET', status:200, match_id:match.match_id, matchesCatalog:true},
+ }, null, 2));
+});
+
+test('lost create and PATCH responses retain actual records without automatic mutation replay', async ({page,request}) => {
+ await preview(page);
+ let creates=0, patches=0, scenarioId=0;
+ const writes:string[]=[];page.on('request',r=>{if(['POST','PATCH'].includes(r.method()))writes.push(r.method()+' '+new URL(r.url()).pathname);});
+ await page.route('**/api/football/scenarios',async route=>{
+  if(route.request().method()!=='POST')return route.continue();
+  creates++;const response=await route.fetch();expect(response.status()).toBe(201);scenarioId=(await response.json()).scenario_id;await route.abort('failed');
+ });
+ await page.getByRole('button',{name:'Save new scenario and prediction'}).click();
+ await expect(page.getByText(/Creation outcome is uncertain/)).toBeVisible();
+ await expect(page.getByRole('button',{name:'Save new scenario and prediction'})).toBeDisabled();
+ await page.getByRole('tab',{name:'Saved scenarios & history'}).click();
+ await expect(page.getByRole('link',{name:`Open predictions for scenario #${scenarioId}`})).toBeVisible();
+ await page.reload();await expect(page.getByText(/A scenario creation may have completed/)).toBeVisible();
+ await expect(page.getByRole('button',{name:'Save new scenario and prediction'})).toBeDisabled();
+ const review=page.getByRole('button',{name:'I reviewed the saved records; allow another attempt'});await expect(review).toBeEnabled();await review.click();
+ await expect(page.getByRole('button',{name:'Save new scenario and prediction'})).toBeEnabled();
+ expect(creates).toBe(1);expect(writes).toEqual(['POST /api/football/scenarios']);
+ expect(await api(request,`scenarios/${scenarioId}/predictions`)).toEqual([]);
+ await page.unrouteAll({behavior:'wait'});
+ await page.goto(`/matches?scenario_id=${scenarioId}`);await expect(page.getByRole('spinbutton',{name:'Minute',exact:true})).toHaveValue('89');
+ await page.route(`**/api/football/scenarios/${scenarioId}`,async route=>{
+  if(route.request().method()!=='PATCH')return route.continue();
+  patches++;expect(route.request().postDataJSON()).toEqual({match_minute:90});
+  const response=await route.fetch();expect(response.status()).toBe(200);await route.abort('failed');
+ });
+ await page.getByRole('spinbutton',{name:'Minute',exact:true}).fill('90');await page.getByRole('button',{name:'Save scenario changes'}).click();
+ await expect(page.getByText(/Update outcome is uncertain/)).toBeVisible();await expect(page.getByRole('button',{name:'Save scenario changes'})).toBeDisabled();
+ await page.getByRole('tab',{name:'Historical results'}).click();await page.getByRole('tab',{name:'Build scenario'}).click();
+ await expect(page.getByRole('button',{name:'Save scenario changes'})).toBeDisabled();
+ await page.getByRole('link',{name:'Reopen saved scenario to inspect update'}).click();
+ await expect(page.getByRole('spinbutton',{name:'Minute',exact:true})).toHaveValue('90');
+ expect((await api(request,`scenarios/${scenarioId}`)).match_minute).toBe(90);
+ expect(await api(request,`scenarios/${scenarioId}/predictions`)).toEqual([]);
+ expect(creates).toBe(1);expect(patches).toBe(1);expect(writes).toEqual(['POST /api/football/scenarios',`PATCH /api/football/scenarios/${scenarioId}`]);
+ await page.screenshot({path:'/artifacts/matches-uncertain-patch-reconciled.png',fullPage:true});
 });

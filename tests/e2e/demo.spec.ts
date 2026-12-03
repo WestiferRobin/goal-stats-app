@@ -20,7 +20,7 @@ for (const width of [375, 1280]) {
     const nav = page.getByRole("navigation", { name: "Current Women's World Cup views" });
     for (const [name, href] of [["Teams", "/teams"], ["Matches", "/matches"], ["Predictions", "/predictions"], ["Analytics", "/analytics"]]) await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     await nav.getByRole("link", { name: "Goal Stats", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Goal Stats Women's World Cup" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Every match has a story. Make sense of yours." })).toBeVisible();
     expect(calls).toEqual([]); expect(errors).toEqual([]);
   });
 }

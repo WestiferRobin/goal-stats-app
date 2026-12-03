@@ -1,67 +1,19 @@
-export type Team = {
-  name: string;
-  fifa_rank?: number | null;
-  fifa_points?: number | null;
-  ranking_date?: string | null;
-  offense?: number | null;
-  defense?: number | null;
-  form?: number | null;
-  star_power?: number | null;
-  clutch?: number | null;
-};
-
-export type HistoryMatch = {
-  team1: string;
-  team2: string;
-  final_team1_goals: number;
-  final_team2_goals: number;
-};
-
-export type InsightsResponse = {
-  note?: string;
-  head_to_head?: HistoryMatch[];
-  team1_history?: HistoryMatch[];
-  team2_history?: HistoryMatch[];
-};
-
-export async function getTeams(): Promise<Team[]> {
-  const response = await fetch("/api/football/teams");
-
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
-
-  const data: unknown = await response.json();
-
-  if (!Array.isArray(data)) {
-    throw new Error("contract");
-  }
-
-  return data as Team[];
+import { footballJson as json } from "@/lib/api/browser-json";
+import { parseTeams } from "@/lib/football";
+/** Normalized catalog reads shared by the football features; never legacy name-based routes. */
+import type { ReadOptions } from "@/lib/api/types";
+export function getTeams(options: ReadOptions = {}) {
+  return fetch("/api/football/catalog/teams", options);
+}
+export function getTeam(teamId: number, options: ReadOptions = {}) {
+  return fetch(`/api/football/catalog/teams/${teamId}`, options);
+}
+export function getTeamInsights(params: URLSearchParams, options: ReadOptions = {}) {
+  return fetch(`/api/football/catalog/matches/insights?${params}`, options);
 }
 
-export async function getTeamInsights(
-  team1: string,
-  team2: string
-): Promise<InsightsResponse> {
-  const params = new URLSearchParams({
-    team1,
-    team2,
-  });
-
-  const response = await fetch(
-    `/api/football/insights?${params.toString()}`
-  );
-
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
-
-  const data: unknown = await response.json();
-
-  if (!data || typeof data !== "object") {
-    throw new Error("contract");
-  }
-
-  return data as InsightsResponse;
+export async function loadTeams(signal: AbortSignal) {
+  const teams = parseTeams(await json("/api/football/catalog/teams", { signal }));
+  if (new Set(teams.map(team => team.team_id)).size !== teams.length) throw new Error("Invalid catalog: duplicate team IDs.");
+  return teams;
 }

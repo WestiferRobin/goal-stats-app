@@ -24,4 +24,33 @@ Loading, successful empty records, and failures have distinct presentations.
 Only successful summaries display totals; history failures never claim an empty dataset.
 
 Contracts: `src/lib/football.ts`; summary requests: `api/team-summary.ts`;
-view: `components/teams-view.tsx`; summary presentation: `components/team-summary.tsx`.
+view: `views/teams-view.tsx`; summary presentation: `components/team-summary.tsx`.
+
+## Integration
+
+Browser requests use the same-origin `/api/football` proxy, forwarded to Flask `/api/v1`:
+
+- `GET /catalog/teams`: normalized team identities and nullable ratings.
+- `GET /catalog/teams/{id}/summary`: full-history totals, independent of pagination.
+  `getTeamSummary` validates the response, requested team, and echoed `competition_id`,
+  `date_from`, and `date_to` filters. Date bounds are inclusive; omitted filters are null.
+- `GET /catalog/matches/insights?team1_id=…&team2_id=…&limit=50&offset=…`:
+  head-to-head and individual histories, ordered by match date then match ID. The same
+  offset applies independently to all three lists. This endpoint has no competition/date filters.
+
+The Teams view requests both summaries without filters, matching its comparison scope.
+Backend summary metrics are authoritative. Never derive aggregate totals from a page.
+Check HTTP status before parsing; preserve abort signals and discard stale responses.
+Backend URLs and credentials belong only in the server proxy, never these browser clients.
+
+## Data and presentation invariants
+
+Own catalog filtering, selection, comparison models, and display transformations. Team identifiers are positive integers (`team_id`, bounded at 2147483647); names are display labels. Do not duplicate backend rating or prediction formulas.
+
+## Presentation
+
+Compose the team catalog, rating/ranking details, and comparison. Show missing metadata honestly. Label imported undated history as history, not recent form.
+
+## Entry points and verification
+
+`views/teams-view.tsx` composes the shared shell and feature presentation. The Next.js route delegates to that view; its component tests are colocated. Use [frontend testing](../../../docs/testing.md) for real workflow verification and [architecture](../../../docs/architecture.md) for shared boundaries. The accepted visual reference is `teams-view.png` in the separately distributed `assets/goal-stats-wireframes.zip`.
