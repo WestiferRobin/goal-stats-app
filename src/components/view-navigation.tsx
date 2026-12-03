@@ -1,24 +1,8 @@
 import Link from "next/link";
 
-const views = [
-  ["/", "Goal Stats"],
-  ["/matches", "Matches"],
-  ["/predictions", "Predictions"],
-  ["/teams", "Teams"],
-  ["/analytics", "Analytics"],
-  ["/about", "About"],
-  ["/blog", "Blog"],
-  ["/project", "Project"],
-] as const;
-
+const views = [["/", "Home"], ["/matches", "Matches"], ["/teams", "Teams"], ["/predictions", "Predictions"], ["/analytics", "Analytics"], ["/about", "About"], ["/blog", "Blog"], ["/project", "Project"]] as const;
 export default function ViewNavigation({ currentPath }: { currentPath: string }) {
-  return (
-    <nav aria-label="Product views" className="mb-10 flex flex-wrap gap-4">
-      {views.map(([href, label]) => (
-        <Link key={href} href={href} aria-current={href === currentPath ? "page" : undefined}>
-          {label}
-        </Link>
-      ))}
-    </nav>
-  );
+  return <nav aria-label="Product views" className="product-navigation">{views.map(([href, label]) =>
+    <Link key={href} href={href} aria-current={href === currentPath ? "page" : undefined}>{label}</Link>
+  )}</nav>;
 }

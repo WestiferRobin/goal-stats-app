@@ -15,7 +15,7 @@ test.beforeAll(async ({ request }) => {
 });
 const chosenNames = ['United States', 'Germany', 'Spain', 'Equatorial Guinea'];
 async function setup(page: Page, size = 4) {
-  await page.goto('/analytics');
+  await page.goto('/analytics');await page.getByRole('tab',{name:'Tournament simulation',exact:true}).click();
   await expect(page.getByRole('heading', { name: 'Monte Carlo Tournament Simulation' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Select United States', exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Tournament size', exact: true }).selectOption(String(size));
@@ -54,7 +54,7 @@ function invariants(data: {results: {team_id:number;semifinal_probability:number
 }
 
 test('direct navigation, selection, sizes, explicit prefill and manual missing ratings', async ({ page }) => {
-  await setup(page); await expect(page.getByRole('heading', { name: 'No Match Loaded' })).toBeVisible();
+  await setup(page); await page.getByRole('tab',{name:'Match analysis',exact:true}).click();await expect(page.getByRole('heading', { name: 'No Match Loaded' })).toBeVisible();await page.getByRole('tab',{name:'Tournament simulation',exact:true}).click();
   await expect(page.getByText(/Selected 4 of 4 teams/)).toBeVisible();
   for (const size of [8,16,32,4]) { await page.getByRole('combobox', { name: 'Tournament size', exact: true }).selectOption(String(size)); await expect(page.getByText(`Selected 4 of ${size} teams.`, { exact:false })).toBeVisible(); }
   await page.getByRole('button', { name:'Select United States', exact:true }).click();
@@ -83,7 +83,7 @@ test('direct navigation, selection, sizes, explicit prefill and manual missing r
   const first = [...catalog].sort((a,b)=>a.fifa_rank!-b.fifa_rank!)[0];
   await expect(page.getByText(`Slot 1: ${first.name} — paired with Slot 2`)).toBeVisible();
   for (const name of ['Teams','Matches','Predictions','Analytics']) { await page.getByRole('navigation', {name:'Product views'}).getByRole('link',{name,exact:true}).click(); await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`)); }
-  await expect(page.getByRole('button',{name:'Run simulation',exact:true})).toBeVisible();
+  await page.getByRole('tab',{name:'Tournament simulation',exact:true}).click();await expect(page.getByRole('button',{name:'Run simulation',exact:true})).toBeVisible();
 });
 
 test('invalid ratings, counts and seeds never submit; zero and decimals remain valid inputs', async ({ page }) => {
@@ -203,8 +203,8 @@ test('Teams enrichment and all existing Analytics sections retain real data and 
   const owned=JSON.parse(readFileSync('/tmp/goalstats-normalized.json','utf8'));
   const response=await request.get(`/api/football/scenarios/${owned.mixed_scenario_id}/predictions?limit=1`);const [saved]=await response.json();
   await page.goto(`/analytics?prediction_id=${saved.prediction_id}`);
-  for(const name of ['Match Momentum','Probability History','Possession History','Expected Goals Remaining','Saved Match States','Match Statistics']) await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Model Evaluation — Backtesting',exact:true})).toBeVisible();
+  for(const [name,section] of [['Match Momentum','Probability history'],['Probability History','Probability history'],['Possession History','Possession history'],['Expected Goals Remaining','Expected goals remaining'],['Saved Match States','Saved match states'],['Match Statistics','Match statistics']]) { await page.getByRole('tab',{name:section,exact:true}).click();await expect(page.getByRole('heading',{name,exact:true})).toBeVisible(); }
+  await page.getByRole('tab',{name:'Backtesting',exact:true}).click();await expect(page.getByRole('heading',{name:'Model Evaluation — Backtesting',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Run evaluation',exact:true})).toBeEnabled();
-  await expect(page.getByRole('button',{name:'Run simulation',exact:true})).toBeVisible();
+  await page.getByRole('tab',{name:'Tournament simulation',exact:true}).click();await expect(page.getByRole('button',{name:'Run simulation',exact:true})).toBeVisible();
 });

@@ -1,0 +1,11 @@
+import type { ReadOptions } from "@/lib/api/types";
+
+export function getCompetitions(options: ReadOptions = {}) {
+  return fetch("/api/football/catalog/competitions", options);
+}
+export function getMatches(params: URLSearchParams, options: ReadOptions = {}) {
+  return fetch(`/api/football/catalog/matches?${params}`, options);
+}
+export function getMatch(matchId: number, options: ReadOptions = {}) {
+  return fetch(`/api/football/catalog/matches/${matchId}`, options);
+}

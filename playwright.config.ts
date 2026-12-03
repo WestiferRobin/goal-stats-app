@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const mode = process.env.APP_E2E_MODE;
-if (mode !== undefined && !["demo", "football-live", "normalized"].includes(mode)) {
-  throw new Error(`Unsupported APP_E2E_MODE: ${mode}. Leave unset for Home/Demo, or use demo, football-live or normalized. The legacy live Home runner is retired.`);
+if (mode !== undefined && !["demo", "normalized"].includes(mode)) {
+  throw new Error(`Unsupported or retired APP_E2E_MODE: ${mode}. Leave unset for Home/Demo/Content, or use demo for the static reference. For football integration use the owned runner: python3 scripts/test-normalized.py (make _e2e-normalized). Both legacy live suites are retired.`);
 }
 
 if (mode === "normalized" && (!/^[a-f0-9]{32}$/.test(process.env.NORMALIZED_SESSION ?? "") || process.env.APP_TEST_BASE_URL !== "http://127.0.0.1:3000")) {
@@ -12,7 +12,7 @@ if (mode === "normalized" && (!/^[a-f0-9]{32}$/.test(process.env.NORMALIZED_SESS
 export default defineConfig({
   outputDir: mode === "normalized" ? "/artifacts/test-results" : "test-results",
   testDir: "./tests/e2e",
-  testMatch: mode === "normalized" ? ["normalized.spec.ts", "tournament.normalized.spec.ts", "backtesting.normalized.spec.ts"] : process.env.APP_E2E_MODE === "demo" ? "demo.spec.ts" : process.env.APP_E2E_MODE === "football-live" ? "live-football.spec.ts" : ["home.spec.ts", "demo.spec.ts"],
+  testMatch: mode === "normalized" ? ["normalized.spec.ts", "tournament.normalized.spec.ts", "backtesting.normalized.spec.ts", "wireframes.normalized.spec.ts"] : mode === "demo" ? "demo.spec.ts" : ["home.spec.ts", "demo.spec.ts", "content.spec.ts"],
   forbidOnly: true,
   retries: 0,
   workers: 1,

@@ -1,0 +1,41 @@
+/* Phase 2: shared navy surfaces, accessible pink actions and restrained spacing. */
+:root {
+  --action-primary: #b91c62;
+  --action-hover: #9d174d;
+  --action-active: #831843;
+  --focus-ring: #f9a8d4;
+  --font-body: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  --space-unit: .25rem;
+  --control-padding: .75rem;
+  --form-gap: .65rem;
+  --form-width: 36rem;
+  --background-matches: linear-gradient(180deg, #080f1c9c, #080f1cf8), url("/images/matches-bg.png");
+  --background-analysis: var(--background-workspace);
+  --background-prediction-empty: var(--background-workspace);
+  --background-content: var(--background-workspace);
+  --background-project: var(--background-workspace);
+}
+
+@theme {
+  --spacing: var(--space-unit);
+  --color-analysis-surface: #071522;
+  --color-home-surface: #0b1724;
+  --color-step-surface: #101d2a;
+  --color-about-surface: #071725;
+  --color-content-surface: #071825;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #080f1c;
+  --foreground: #f1f5f9;
+  --surface: #101c2e;
+  --background-workspace: linear-gradient(180deg, #080f1c9c, #080f1cf8), url("/images/soccer-field-bg.jpg");
+  --surface-raised: #162438;
+  --border-subtle: #29384d;
+  --text-muted: #a9b6c9;
+  --accent-text: #f5a1c6;
+  --radius-control: .5rem;
+  --radius-panel: .875rem;
+  --background-home: var(--background-workspace);
+}

@@ -1,0 +1,30 @@
+.home { font-size: 14px; }
+.introduction { display:flex; justify-content:space-between; gap:16px; margin: -8px 0 28px; color:var(--text-muted); font-size:11px; }
+.introduction span:first-child,.eyebrow { color:var(--accent-text); font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+.hero { min-height:330px; padding:36px 40px; border:1px solid var(--border-subtle); border-radius:var(--radius-panel); background:linear-gradient(90deg,#081321ed 0%,#081321b8 47%,#08132112 100%),url('/images/womens-soccer-hero.png') center top/cover; }
+.hero h1 { font-size:clamp(2rem,3.3vw,46px); line-height:1.07; letter-spacing:-1.5px; font-weight:750; margin:16px 0 18px; }
+.hero h1 span { display:block; color:var(--accent-text); }
+.hero > p:not(.eyebrow) { max-width:480px; color:#c1ccdb; font-size:14px; line-height:1.7; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+.action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 17px; border:1px solid var(--border-subtle); border-radius:var(--radius-control); font-size:13px; font-weight:600; text-decoration:none; }
+.secondary { background:var(--surface-raised); }
+.features { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:14px; }
+.card { background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--radius-panel); padding:20px; min-width:0; }
+.card h2 { font-size:17px; font-weight:700; line-height:1.4; letter-spacing:-.4px; }
+.card h2 span { color:var(--accent-text); font-size:12px; margin-right:10px; }
+.card p { font-size:12px; color:var(--text-muted); line-height:1.7; margin:8px 0 12px; }
+.card a { color:var(--accent-text); font-size:12px; text-decoration:none; display:inline-flex; align-items:center; min-height:24px; }
+.card a:hover { text-decoration:underline; }
+.bottom { display:grid; grid-template-columns:1.7fr 1fr; gap:18px; margin-top:14px; }
+.steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-top:14px; list-style:none; }
+.steps li { display:flex; align-items:start; gap:14px; }
+.steps b { color:var(--accent-text); background:#f5a1c614; border:1px solid #f5a1c630; border-radius:50%; width:32px; height:32px; display:grid; place-items:center; flex-shrink:0; }
+.steps h3 { font-size:14px; font-weight:650; }
+.steps p { margin:5px 0 0; }
+.links { display:flex; flex-wrap:wrap; gap:16px; }
+.context { margin-top:18px; color:var(--text-muted); font-size:12px; }
+.context summary { cursor:pointer; min-height:32px; }
+.context[open] { padding:16px; border:1px solid var(--border-subtle); border-radius:var(--radius-control); background:var(--surface); }
+.context p { margin:10px 0; }
+@media(max-width:1023px) { .features{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom{grid-template-columns:1fr}.introduction{flex-wrap:wrap}.hero{background-position:60% top}.hero h1{max-width:540px} }
+@media(max-width:600px) { .features{grid-template-columns:1fr}.hero{padding:28px 20px;background-image:linear-gradient(90deg,#081321eb,#081321a8),url('/images/womens-soccer-hero.png');background-position:58% top}.steps{grid-template-columns:1fr}.introduction{margin-bottom:18px}.hero h1{font-size:32px}.hero h1 span{margin-top:6px} }

@@ -19,8 +19,8 @@ it("renders Home without API configuration, fetching, or legacy forms", () => {
 
 it("preserves shared navigation and marks Home current", () => {
   render(<LandingView />);
-  for (const [name, href] of [["Goal Stats", "/"], ["Matches", "/matches"], ["Predictions", "/predictions"], ["Teams", "/teams"], ["Analytics", "/analytics"]]) {
+  for (const [name, href] of [["Home", "/"], ["Matches", "/matches"], ["Predictions", "/predictions"], ["Teams", "/teams"], ["Analytics", "/analytics"]]) {
     expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
   }
-  expect(screen.getByRole("link", { name: "Goal Stats" }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
 });

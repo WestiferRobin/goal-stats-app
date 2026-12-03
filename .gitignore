@@ -153,3 +153,6 @@ next-env.d.ts
 artifacts/
 test-results/
 playwright-report/
+
+# Local view screenshot packages
+/assets/

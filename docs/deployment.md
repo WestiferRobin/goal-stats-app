@@ -1,0 +1,52 @@
+# Frontend deployment
+
+## Local Docker execution
+
+Run `make setup` then `make deploy` from the frontend root with Docker running. This builds and starts only the local frontend, not a cloud deployment or backend. Stop native Next.js first if it uses the same port. Compose supplies `http://host.docker.internal:5100`; start the backend separately. `make stop` removes only owned frontend containers/network and preserves volumes. Source/public mounts are read-only; caches persist. Distribution `assets/` is excluded from Docker contexts. See [development](development.md) for prerequisites and private local configuration.
+
+## Hosted deployment
+
+Use the existing Next.js application without Docker: framework **Next.js**, root
+**.**, Node.js **24.x**, install **npm ci**, build **npm run build**, framework-default
+output directory. Deploy the reviewed committed integration branch; finish the
+existing Git reconciliation separately before deploying. No deployment is implied here.
+
+Configure these server-only values in the approved Vercel environment scope:
+
+```dotenv
+FOOTBALL_API_BASE_URL=https://goal-stats-service.onrender.com
+SERVICE_API_TOKEN=<private matching Render credential>
+```
+
+The browser calls `/api/football/*`; the route handler reads the origin at request
+time and forwards to Render `/api/v1/*`. It does not automatically discover Render.
+Use the bare origin without `/api/v1`. The token must contain at least 32 printable
+ASCII characters without whitespace; it is never trimmed. The server injects it
+only for approved POST/PATCH operations, ignoring browser Authorization. Missing or
+malformed required credentials fail with sanitized 503 before forwarding. Public
+GETs need no credential. Upstream 401, 403 and 429 retain safe status messages.
+
+Local Next.js targeting Render also requires this token for protected requests.
+Outside Vercel and NODE_ENV=production, explicit loopback Flask origins (localhost,
+127.x.x.x or ::1) may use HTTP and omit the token. With NODE_ENV=development,
+the exact Docker origin `http://host.docker.internal:5100` also needs no token.
+Vercel and production reject both local destinations. All other destinations require
+HTTPS and a public DNS hostname; IP literals, single-label names, and .localhost,
+.local or .internal names are rejected. Production builds/servers require the cloud
+policy even when run locally. No fallback origin is selected. DNS resolution itself
+is delegated to fetch; configured DNS and deployment environment remain trusted.
+
+Preview deployments require an approved backend and explicitly scoped variables;
+do not give untrusted previews the production credential. Never use NEXT_PUBLIC_,
+React props, browser storage, URLs or logs for the token. Changes to Vercel variables
+require a new deployment. Validate actual function duration against the proxy's
+30-second upstream timeout and Render cold-start behavior before deployment.
+
+In the current unauthenticated application, visitors may preview, create/save and edit shared
+scenarios without accounts. Saved records are public and editable by other visitors;
+there is no individual ownership. Service authentication identifies Next.js, not the
+visitor. Repeated writes consume resources; no reliable distributed rate limiter has
+been verified. Existing request validation and the 32768-character body cap remain
+(the cap is checked after reading the body, not a streaming byte limit). Any required
+shared abuse enforcement is a separate deployment decision. User authentication and
+ownership remain future product work; no account framework is introduced here.
