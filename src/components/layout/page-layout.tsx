@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ApplicationFooter } from "./application-footer";
 import { ApplicationHeader } from "./application-header";
+import { AccountControls } from "@/features/auth/components/account-controls";
 
 const layouts = {
   home: { outer: "min-h-screen text-white", background: "var(--background-home)" },
@@ -23,7 +24,7 @@ export function PageLayout({ currentPath, children, variant = "analysis", accoun
   const layout = layouts[variant];
   return <div data-page={currentPath.slice(1) || "home"} className={`application-shell ${layout.outer}`} style={{ backgroundImage: layout.background }}>
     <div className="application-container">
-      <ApplicationHeader currentPath={currentPath} accountControls={accountControls} />
+    <ApplicationHeader currentPath={currentPath} accountControls={accountControls ?? <AccountControls />} />
       <main id="main-content" tabIndex={-1} className={`application-main ${currentPath === "/" ? "" : ["/about", "/blog", "/project"].includes(currentPath) ? "content-view" : "feature-view"}`}>{children}</main>
       <ApplicationFooter />
     </div>
