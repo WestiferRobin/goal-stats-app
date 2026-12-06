@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { formatSavedDate } from "@/lib/format/date";
@@ -11,7 +12,11 @@ import Link from "next/link";
 
 
 
-export default function PredictionsView() {
+export default function PredictionsView({
+  accountControls,
+}: {
+  accountControls?: ReactNode;
+} = {}) {
   const controller = usePredictions();
   const {
     result,
@@ -51,7 +56,11 @@ export default function PredictionsView() {
 
   if (!result) {
     return (
-      <PageLayout currentPath="/predictions" variant="prediction-empty">
+      <PageLayout
+  currentPath="/predictions"
+  variant="prediction-empty"
+  accountControls={accountControls}
+>
 
         {discovery}{recovery}
 
@@ -101,7 +110,11 @@ export default function PredictionsView() {
   const { prediction, scenario } = result;
 
   return (
-    <PageLayout currentPath="/predictions" variant="analysis">
+    <PageLayout
+  currentPath="/predictions"
+  variant="analysis"
+  accountControls={accountControls}
+>
 
       {recovery}
       <PredictionResults {...controller} prediction={prediction} scenario={scenario} historyPagination={historyPagination} discovery={discovery} />

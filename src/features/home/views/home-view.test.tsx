@@ -2,6 +2,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import HomeView from "./home-view";
 import HomePage from "@/app/page";
+vi.mock("@/features/auth/components/account-controls", () => ({
+  AccountControls: () => null,
+}));
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 

@@ -32,7 +32,7 @@ export function AuthLayout({
 
           <div className="p-8">
             <p className="mb-4 text-xs font-bold uppercase tracking-widest text-pink-300">
-              Women's football. A clearer perspective.
+                Women&apos;s football. A clearer perspective.
             </p>
 
             <h2 className="text-3xl font-bold text-white">

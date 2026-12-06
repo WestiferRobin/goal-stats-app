@@ -1,10 +1,19 @@
+import type { ReactNode } from "react";
 import { PageLayout } from "@/components/layout/page-layout";
 import { FeatureWorkspace } from "@/components/layout/feature-workspace";
 import { SectionNavigation } from "@/components/ui/section-navigation";
 import { reflectionSections } from "../components/reflections";
 
-export default function BlogView() {
- return <PageLayout currentPath="/blog" variant="content"><div className="information-view blog-workspace">
+export default function BlogView({
+  accountControls,
+}: {
+  accountControls?: ReactNode;
+} = {}) {
+ return <PageLayout
+ currentPath="/blog"
+ variant="content"
+ accountControls={accountControls}
+><div className="information-view blog-workspace">
   <header className="information-heading"><p className="information-eyebrow">Developer reflections</p><h1>Behind the build</h1><p>Four perspectives on bringing GoalStats from an idea to a shared application.</p></header>
   <FeatureWorkspace label="Developer reflections"><SectionNavigation label="The authors" orientation="vertical" navigationTitle="The authors" navigationNote="Every reflection, in the author's own words." nextLabel="Next author" sections={reflectionSections()} /></FeatureWorkspace>
   <details className="information-context"><summary>About the Goal Stats Blog</summary><p>TEAM SQUARED</p><h2>Goal Stats Blog</h2><p className="text-xl text-gray-300">

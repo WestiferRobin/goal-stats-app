@@ -5,16 +5,42 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/form-controls";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { loginUser } from "@/features/auth/api/auth-api";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("Login is not connected to the backend yet.");
+
+    if (isLoading) return;
+
+    setMessage("");
+    setIsLoading(true);
+
+    try {
+      await loginUser({
+        email: email.trim(),
+        password,
+      });
+
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to log in. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -89,11 +115,12 @@ export function LoginForm() {
 
         {/* Login button */}
         <Button
-          type="submit"
-          variant="primary"
-          className="w-full"
+            type="submit"
+            variant="primary"
+            className="w-full"
+            disabled={isLoading}
         >
-          Log in →
+            {isLoading ? "Logging in..." : "Log in →"}
         </Button>
 
         {message && (

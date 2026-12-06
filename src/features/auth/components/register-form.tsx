@@ -5,6 +5,8 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/form-controls";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { registerUser } from "@/features/auth/api/auth-api";
 
 export function RegisterForm() {
   const [email, setEmail] = useState("");
@@ -13,16 +15,44 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isLoading) return;
+
+    setMessage("");
+
+    if (Array.from(password).length < 15 || Array.from(password).length > 128) {
+      setMessage("Password must be between 15 and 128 characters.");
+      return;
+    }
 
     if (password !== confirmPassword) {
       setMessage("Passwords do not match.");
       return;
     }
 
-    setMessage("Registration is not connected to the backend yet.");
+    setIsLoading(true);
+
+    try {
+      await registerUser({
+        email: email.trim(),
+        password,
+      });
+
+      router.push("/login");
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to create an account. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -94,6 +124,9 @@ export function RegisterForm() {
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
+          <p className="mt-2 text-xs text-slate-400">
+            Password must be between 15 and 128 characters.
+          </p>
         </div>
 
         {/* Confirm password */}
@@ -135,11 +168,12 @@ export function RegisterForm() {
 
         {/* Create account button */}
         <Button
-          type="submit"
-          variant="primary"
-          className="w-full"
+            type="submit"
+            variant="primary"
+            className="w-full"
+            disabled={isLoading}
         >
-          Create account →
+            {isLoading ? "Creating account..." : "Create account →"}
         </Button>
 
         {message && (
