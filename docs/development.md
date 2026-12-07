@@ -69,5 +69,19 @@ Use Node.js 24.22.3 and npm 11.19.1. Supported policy: Node >=24.22.3 <25 and np
 Follow [architecture](architecture.md) and the four feature guides. Keep routes thin, workflow state in feature hooks, requests in resource-owned API modules and shared native controls in `src/components/ui`. Preserve cancellation, safe drafts and uncertain-write recovery. Authentication is implemented in `src/features/auth`; the backend contract remains documented in the [Gold Team guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).
 
 Native and local Docker launchers set `GOALSTATS_APP_ORIGIN` to the printed
-`http://127.0.0.1:<APP_PORT>` origin. Use that exact address, including the port,
+`http://127.0.0.1:<APP_PORT>` origin. Use that port with either loopback hostname
 for account and football mutations. Hosted configuration is separate.
+
+### Local account forms and loopback names
+
+Use either `http://127.0.0.1:<APP_PORT>` or `http://localhost:<APP_PORT>` consistently
+within one browser session. Cookies belong to each hostname separately; signing in
+on one does not sign in on the other. Development gateways accept only these two
+names on the configured listener port when browser Origin, Host and forwarded
+headers agree. CSRF is still mandatory. Production/Vercel use the exact configured
+public origin and do not enable this development alias rule.
+
+After launcher/environment changes, stop the foreground frontend with Ctrl-C and
+restart `make run`; hot reload does not reload the launcher's environment. A generic
+Next development process also handles these same-origin loopback requests when no
+explicit origin was supplied. Do not set a wildcard origin or change backend CORS.

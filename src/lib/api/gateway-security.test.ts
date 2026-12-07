@@ -39,3 +39,35 @@ it("keeps active and legacy deletion paths distinct and strips domains", () => {
     "goalstats_session=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/api/auth",
   ]);
 });
+
+function localMutation(origin = "http://127.0.0.1:3001", headers: Record<string, string> = {}) {
+  return new Request("http://localhost:3001/api/auth/register", {method: "POST", headers: {
+    origin, host: new URL(origin).host, "x-forwarded-host": new URL(origin).host,
+    "x-forwarded-proto": "http", "X-GoalStats-CSRF": "1", "sec-fetch-site": "same-origin", ...headers,
+  }});
+}
+it.each([undefined, "http://127.0.0.1:3001"])("accepts both real development Host names with Next's normalized URL (configured=%s)", configured => {
+  vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("VERCEL", ""); vi.stubEnv("GOALSTATS_APP_ORIGIN", configured);
+  for (const host of ["localhost", "127.0.0.1"]) expect(trustedMutation(localMutation(`http://${host}:3001`))).toBe(true);
+});
+it.each([
+  ["http://127.0.0.1:3002", {}], ["http://evil.test:3001", {}], ["https://127.0.0.1:3001", {}],
+  ["http://localhost:3001", {host: "127.0.0.1:3001"}],
+  ["http://127.0.0.1:3001", {host: "evil.test:3001"}],
+  ["http://127.0.0.1:3001", {"x-forwarded-host": "localhost:3001"}],
+  ["http://127.0.0.1:3001", {"x-forwarded-proto": "https"}],
+  ["http://127.0.0.1:3001", {forwarded: "host=127.0.0.1:3001"}],
+  ["http://127.0.0.1:3001", {"X-GoalStats-CSRF": ""}],
+  ["http://127.0.0.1:3001", {"sec-fetch-site": "cross-site"}],
+] as [string, Record<string, string>][])("rejects unsafe development request %s %j", (origin, headers) => {
+  vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("VERCEL", ""); vi.stubEnv("GOALSTATS_APP_ORIGIN", undefined);
+  expect(trustedMutation(localMutation(origin, headers))).toBe(false);
+});
+it.each([["production", ""], ["development", "1"], ["test", ""]])("never applies local aliases in %s / Vercel=%s", (mode, vercel) => {
+  vi.stubEnv("NODE_ENV", mode); vi.stubEnv("VERCEL", vercel); vi.stubEnv("GOALSTATS_APP_ORIGIN", "http://localhost:3001");
+  expect(trustedMutation(localMutation())).toBe(false);
+});
+it("does not add loopback aliases to a configured public development origin", () => {
+  vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("VERCEL", ""); vi.stubEnv("GOALSTATS_APP_ORIGIN", "https://app.example.test");
+  expect(trustedMutation(localMutation())).toBe(false);
+});

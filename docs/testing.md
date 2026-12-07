@@ -277,3 +277,32 @@ raw logs, exact counts, execution/UTC timings, coverage JSON/XML/JUnit, 40 prima
 screenshots and cleanup/source-preservation receipts. Failed diagnostic attempts remain
 in the report, including the external Docker Desktop interruption and corrected test
 setup failures. This evidence is local and is not a hosted deployment attestation.
+
+## Registration origin regression — December 7, 2026
+
+The native Next development server can normalize `request.url` to `localhost`
+while a browser uses `127.0.0.1`. Previous focused authentication runs supplied
+`GOALSTATS_APP_ORIGIN` explicitly and used only one hostname, masking this mismatch.
+The local launcher fix alone did not change the environment of already-running
+servers and did not cover both browser hostnames.
+
+`PLAYWRIGHT_CHANNEL=chrome python3 scripts/test-auth.py` now exercises real
+PostgreSQL-backed authentication without a runner-supplied origin, both loopback
+hostnames, and a restart through the actual `make run` launcher. Set the channel
+only when using installed Chrome; otherwise install the pinned Playwright browser.
+The additional browser script submits real forms, refreshes the session, logs out,
+and verifies missing CSRF, forged forwarding headers and cross-origin requests fail.
+
+`PLAYWRIGHT_CHANNEL=chrome python3 scripts/test-auth-production.py` builds the
+current frontend runtime and sibling backend runtime images and runs production-mode
+Next/Flask against a new PostgreSQL database on an owned Docker network. An ephemeral
+HTTPS test edge and certificate exercise the strict public-origin policy, server-only
+service token, trusted HTTPS upstream and Secure session cookie. Test hostnames map
+only inside that network/browser process. Browser acceptance of the ephemeral test
+certificate is confined to this runner; Node verifies the upstream using the supplied
+test CA. Database TLS/provider configuration is outside this transport regression.
+No existing database, container or volume is modified. The runner records build,
+migration, browser, server and cleanup evidence under `artifacts/goalstats-origin-*`.
+
+The original full certification evidence remains historical. Regression evidence is
+in sibling `goalstats-registration-fix-2026-12-07/`; see its report for final results.

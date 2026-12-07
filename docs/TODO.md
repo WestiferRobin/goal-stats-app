@@ -66,3 +66,11 @@ Authentication integration and final local application certification are complet
 - Corrected deployment documentation to require the explicit trusted frontend origin. Frontend native/Docker launchers now supply their advertised loopback origin; gateway security is unchanged.
 - Release and academic qualification remain BLOCKED on provider configuration/revision evidence, backup and isolated restore rehearsal, and final rubric deliverables (including personal reflections and Canvas requirements).
 - See [release gate](release.md). Consolidated local report: sibling `goalstats-release-readiness-2026-12-07/report.html`; original full certification evidence is preserved.
+
+## December 7, 2026 — Manual registration regression
+
+- Reproduced real browser 403 at `127.0.0.1:3001`: Next normalized its request URL to `localhost`, while Host/Origin/forwarding headers correctly identified `127.0.0.1`. The already-running process predated launcher origin configuration.
+- Corrected the shared gateway's development-only loopback handling, requiring exact Origin/Host/port agreement and retaining CSRF/forwarding checks. Production and Vercel remain strict.
+- Expanded real authentication tests to unconfigured Next, both hostnames and the native launcher; added isolated production-mode Docker/HTTPS/PostgreSQL coverage. Prior runner origin injection had hidden this failure.
+- Manual and automated evidence: sibling `goalstats-registration-fix-2026-12-07/`. Hosted release/submission blockers remain unchanged.
+- Verification passed: 551 unit/component tests, 53 lifecycle checks, two Compose checks, lint/typecheck, native and Docker production builds, five existing real-auth cases plus 36 default browser cases, 54 normalized integration cases, and seven explicit account workflows with 35 negative browser checks across the running local app, unconfigured Next, native launcher and production HTTPS runtime.

@@ -62,7 +62,7 @@ to Flask. Only `goalstats_session` is forwarded, and only auth/private-record
 routes receive that cookie. `SERVICE_API_TOKEN` remains a server environment value;
 never expose it through a `NEXT_PUBLIC_*` variable or browser request.
 
-The default trusted origin is the Next request URL origin. When a reverse proxy
+In production, the default trusted origin is the Next request URL origin. When a reverse proxy
 presents an internal URL to Next, set server environment `GOALSTATS_APP_ORIGIN`
 to the exact public origin, such as `https://goalstats.example.com` (no trailing
 slash or path). `X-Forwarded-Host` and `X-Forwarded-Proto`, when present, must each
@@ -76,3 +76,5 @@ SameSite and Secure attributes. Its old `/api/v1/auth` deletion maps separately 
 Public previews remain unauthenticated; saved-record authorization belongs to the
 backend session owner, independently of the service token. Local full-stack certification passed on December 7, 2026. Hosted configuration
 and live verification remain required under a separately authorized release.
+
+Development-only loopback compatibility is described in [development](development.md#local-account-forms-and-loopback-names). It requires matching browser Origin and Host on the listener port; it is disabled for production and Vercel. It does not grant cross-origin browser access.

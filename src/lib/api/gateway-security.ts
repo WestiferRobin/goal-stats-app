@@ -14,8 +14,19 @@ export function sessionCookie(request: Request): string | undefined {
 export function trustedMutation(request: Request): boolean {
   try {
     const configured = process.env.GOALSTATS_APP_ORIGIN;
-    const expected = new URL(configured ?? request.url);
+    let expected = new URL(configured ?? request.url);
     if (configured && (expected.origin !== configured || !/^https?:$/.test(expected.protocol))) return false;
+    // Next dev normalizes request.url to localhost, even for the advertised
+    // 127.0.0.1 listener. Accept only these two local names on the configured
+    // listener port, and only when the actual Host and browser Origin agree.
+    // Production and Vercel always retain the exact configured-origin policy.
+    if (process.env.NODE_ENV === "development" && !process.env.VERCEL &&
+        expected.protocol === "http:" && ["localhost", "127.0.0.1"].includes(expected.hostname)) {
+      const browser = new URL(request.headers.get("origin") ?? "");
+      if (browser.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(browser.hostname) ||
+          browser.port !== expected.port || request.headers.get("host") !== browser.host) return false;
+      expected = browser;
+    }
     if (request.headers.get("origin") !== expected.origin || request.headers.get("X-GoalStats-CSRF") !== "1") return false;
     if (request.headers.get("sec-fetch-site") === "cross-site") return false;
     if (request.headers.has("forwarded")) return false;
