@@ -38,6 +38,7 @@
      method: "POST",
      headers: {
        Origin: origin,
+       "X-GoalStats-CSRF": "1",
        "Content-Type": "application/json",
      },
      body: body === undefined
@@ -87,7 +88,7 @@
      mediaType: "application/json",
      location: null,
      setCookies: [
-       "goalstats_session=test-token; HttpOnly; SameSite=Lax; Path=/api/v1/auth",
+       "goalstats_session=test-token; HttpOnly; SameSite=Lax; Path=/api/v1",
        "unrelated_cookie=test; Path=/",
      ],
    });
@@ -104,8 +105,8 @@
    expect(cookie).toContain("goalstats_session=test-token");
    expect(cookie).toContain("HttpOnly");
    expect(cookie).toContain("SameSite=Lax");
-   expect(cookie).toContain("Path=/api/auth");
-   expect(cookie).not.toContain("Path=/api/v1/auth");
+   expect(cookie).toContain("Path=/api");
+   expect(cookie).not.toContain("Path=/api/v1");
    expect(cookie).not.toContain("unrelated_cookie");
    expect(response.headers.get("cache-control")).toBe("no-store");
  });
@@ -200,7 +201,7 @@
      mediaType: "application/json",
      location: null,
      setCookies: [
-       "goalstats_session=; Max-Age=0; HttpOnly; Path=/api/v1/auth",
+       "goalstats_session=; Max-Age=0; HttpOnly; Path=/api/v1",
      ],
    });
 
@@ -209,6 +210,7 @@
        method: "POST",
        headers: {
          Origin: origin,
+         "X-GoalStats-CSRF": "1",
          Cookie: "goalstats_session=test-token",
        },
      }),
@@ -217,7 +219,7 @@
 
    expect(response.status).toBe(200);
    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
-   expect(response.headers.get("set-cookie")).toContain("Path=/api/auth");
+   expect(response.headers.get("set-cookie")).toContain("Path=/api");
 
    expect(request).toHaveBeenCalledWith(
      `${backend}/api/v1/auth/logout`,
@@ -225,6 +227,7 @@
        method: "POST",
        body: undefined,
        headers: {
+         "X-GoalStats-CSRF": "1",
          Cookie: "goalstats_session=test-token",
        },
      })

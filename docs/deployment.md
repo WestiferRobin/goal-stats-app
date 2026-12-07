@@ -50,3 +50,28 @@ been verified. Existing request validation and the 32768-character body cap rema
 (the cap is checked after reading the body, not a streaming byte limit). Any required
 shared abuse enforcement is a separate deployment decision. User authentication and
 ownership remain future product work; no account framework is introduced here.
+
+
+## Authentication gateway origin and cookies
+
+Both gateways require `X-GoalStats-CSRF: 1` and an exact `Origin` on mutations.
+Browser clients supply the custom header; the gateway validates it before adding
+it to the upstream request. Browser Origin and forwarding headers are not relayed
+to Flask. Only `goalstats_session` is forwarded, and only auth/private-record
+routes receive that cookie. `SERVICE_API_TOKEN` remains a server environment value;
+never expose it through a `NEXT_PUBLIC_*` variable or browser request.
+
+The default trusted origin is the Next request URL origin. When a reverse proxy
+presents an internal URL to Next, set server environment `GOALSTATS_APP_ORIGIN`
+to the exact public origin, such as `https://goalstats.example.com` (no trailing
+slash or path). `X-Forwarded-Host` and `X-Forwarded-Proto`, when present, must each
+match it exactly; comma-separated values and RFC `Forwarded` are rejected. Configure
+the edge to replace these headers rather than accepting browser-supplied values.
+Unrelated forwarding headers and browser cookies are never forwarded upstream.
+
+The backend `/api/v1` session path maps to frontend `/api`, preserving HttpOnly,
+SameSite and Secure attributes. Its old `/api/v1/auth` deletion maps separately to
+`/api/auth`, so it cannot erase the new session. Logout expires both paths.
+Public previews remain unauthenticated; saved-record authorization belongs to the
+backend session owner, independently of the service token. Hosted verification
+and final certification are still required before a separately authorized deploy.

@@ -8,7 +8,7 @@ it("posts the exact ordered contract through the existing proxy with cancellatio
   const request = buildTournamentRequest(draft), signal = new AbortController().signal;
   const fetch = vi.fn().mockResolvedValue(Response.json(responseFor(draft))); vi.stubGlobal("fetch", fetch);
   expect((await simulateTournament(request, signal)).seed).toBe(0);
-  expect(fetch).toHaveBeenCalledWith("/api/football/competitions/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request), signal });
+  expect(fetch).toHaveBeenCalledWith("/api/football/competitions/simulate", { method: "POST", headers: { "Content-Type": "application/json", "X-GoalStats-CSRF": "1" }, body: JSON.stringify(request), signal });
   expect(Object.keys(request.teams[0]).sort()).toEqual(["team_id", "fifa_rank", "offense", "defense", "form", "star_power", "clutch"].sort());
 });
 it("validates catalog records and rejects duplicate IDs", async () => {

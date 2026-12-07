@@ -1,3 +1,4 @@
+import { announceSessionChange, currentSessionUser, observeSession, sessionRevision } from "./session-state";
 
 export type AuthUser = {
     user_id: number;
@@ -15,6 +16,7 @@ export type AuthUser = {
     method: "GET" | "POST",
     body?: Credentials
   ): Promise<T> {
+    const started = sessionRevision();
     let response: Response;
 
     try {
@@ -22,10 +24,10 @@ export type AuthUser = {
         method,
         credentials: "same-origin",
         cache: "no-store",
-        headers:
-          body !== undefined
-            ? { "Content-Type": "application/json" }
-            : undefined,
+        headers: {
+          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...(method === "POST" ? { "X-GoalStats-CSRF": "1" } : {}),
+        },
         body:
           body !== undefined
             ? JSON.stringify(body)
@@ -39,6 +41,7 @@ export type AuthUser = {
 
     const data = await response.json().catch(() => null);
 
+    if (path === "me" && started !== sessionRevision()) return (currentSessionUser() ?? null) as T;
     if (!response.ok) {
       throw new AuthApiError(
         response.status,
@@ -52,6 +55,9 @@ export type AuthUser = {
       throw new Error("Invalid authentication service response.");
     }
 
+    if (path === "me" || path === "login") observeSession(data as AuthUser);
+    if (path === "logout") observeSession(null);
+    if (path === "login" || path === "logout") announceSessionChange();
     return data as T;
   }
 
@@ -86,6 +92,7 @@ export type AuthUser = {
       return await authRequest<AuthUser>("me", "GET");
     } catch (error) {
       if (error instanceof AuthApiError && error.status === 401) {
+        observeSession(null);
         return null;
       }
 

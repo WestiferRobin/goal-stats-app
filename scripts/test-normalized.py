@@ -92,16 +92,13 @@ def main():
            '-e', 'POSTGRES_USER=goalstats_test', '-e', 'POSTGRES_PASSWORD=' + password,
            '-e', 'POSTGRES_DB=' + database,
            'postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73')
-    launch('redis', '--network-alias', 'redis', '--tmpfs', '/data',
-           'redis:7.4-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf',
-           'redis-server', '--save', '', '--appendonly', 'no')
     identity = command('docker', 'create', '--name', PROJECT + '-runner', '--label', LABEL + '=' + TOKEN,
         '--network', PROJECT, '--init', '--shm-size=1g',
         '--mount', f'type=bind,source={ARTIFACTS},target=/artifacts',
         '--mount', f'type=bind,source={source},target=/source,readonly',
         '-e', 'NORMALIZED_SESSION=' + TOKEN, '-e', 'APP_ENV=test',
         '-e', f'DATABASE_URL=postgresql+psycopg://goalstats_test:{password}@postgres:5432/{database}',
-        '-e', 'REDIS_URL=redis://redis:6379/0', '-e', 'FOOTBALL_API_BASE_URL=http://127.0.0.1:5100',
+        '-e', 'FOOTBALL_API_BASE_URL=http://127.0.0.1:5100',
         test_image, capture=True)
     containers.append(identity)
     command('docker', 'start', '-a', identity)

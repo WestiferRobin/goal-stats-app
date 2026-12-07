@@ -158,7 +158,7 @@ it('PATCHes a v2 scenario without changing the original saved snapshot or genera
  fireEvent.change(screen.getByRole('spinbutton',{name:'Minute'}),{target:{value:'90'}});
  fireEvent.click(screen.getByRole('button',{name:'Save scenario changes'}));await screen.findByText(/Scenario state updated/);
  const writes=fetch.mock.calls.filter(([,options])=>options?.method);
- expect(writes).toHaveLength(1);expect(writes[0]).toEqual(['/api/football/scenarios/7',{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"match_minute":90}'}]);
+ expect(writes).toHaveLength(1);expect(writes[0]).toEqual(['/api/football/scenarios/7',{method:'PATCH',headers:{'Content-Type':'application/json','X-GoalStats-CSRF':'1'},cache:'no-store',credentials:'same-origin',body:'{"match_minute":90}'}]);
  expect(JSON.stringify(fixture.saved)).toBe(before);
 });
 it('keeps v2 preview loading and failure separate without saving or navigating',async()=>{

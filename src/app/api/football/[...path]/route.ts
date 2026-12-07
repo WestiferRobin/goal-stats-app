@@ -1,3 +1,4 @@
+import { sessionCookie, trustedMutation } from "@/lib/api/gateway-security";
 import { isIP } from "node:net";
 import { request as backendRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/error";
@@ -61,15 +62,13 @@ async function forward(request: Request, context: { params: Promise<{ path: stri
     }
     upstreamHeaders.Authorization = `Bearer ${token}`;
   }
+  const privateRecord = path === "scenarios" || path.startsWith("scenarios/") || /^predictions\/\d+$/.test(path);
+  const cookie = privateRecord ? sessionCookie(request) : undefined;
+  if (cookie) upstreamHeaders.Cookie = cookie;
   let body: unknown;
   if (request.method === "POST" || request.method === "PATCH") {
-    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
-    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim();
-    const publicOrigin = forwardedHost && /^(http|https)$/.test(forwardedProto ?? "")
-      ? `${forwardedProto}://${forwardedHost}` : new URL(request.url).origin;
-    if (request.headers.get("origin") && request.headers.get("origin") !== publicOrigin) {
-      return problem(403, "Cross-origin requests are not allowed.");
-    }
+    if (!trustedMutation(request)) return problem(403, "Cross-origin or unverified requests are not allowed.");
+    upstreamHeaders["X-GoalStats-CSRF"] = "1";
     const raw = await request.text();
     if (raw.length > (path === "evaluations/backtests" ? 131_072 : 32_768)) return problem(413, "Request is too large.");
     if (/^scenarios\/[1-9]\d*\/predictions$/.test(path)) {
@@ -108,7 +107,7 @@ async function forward(request: Request, context: { params: Promise<{ path: stri
         const detail = "Shots on target cannot exceed total shots.";
         return problem(400, detail, {reason:"shots_on_target_exceeds_total", field_errors:Object.fromEntries(fields.map(field=>[field,detail]))});
       }
-      if (status === 401) return problem(401, "Football service could not authorize this request.");
+      if (status === 401) return problem(401, "Log in to access saved scenarios and predictions.");
       if (status === 403) return problem(403, "Football service does not permit this request.");
       if (status === 429) return problem(429, "Too many requests. Wait before trying again; check saved history before repeating a save.");
       if (status === 400) return problem(400, "Check the selected IDs and input values.");

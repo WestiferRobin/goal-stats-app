@@ -47,6 +47,17 @@ for dataset in APPROVED_DATASETS:
     import_historical_dataset(database, Path('/source'), ImportTarget('test', 'postgres', url.database), dataset_id=dataset, dry_run=False)
 app = create_app()
 client = app.test_client()
+client.environ_base['HTTP_X_GOALSTATS_CSRF'] = '1'
+credentials = {'email': 'normalized@example.test', 'password': 'Owned normalized test password!'}
+assert client.post('/api/v1/auth/register', json=credentials).status_code == 201
+assert client.post('/api/v1/auth/login', json=credentials).status_code == 200
+cookie = client.get_cookie('goalstats_session', path='/api/v1')
+assert cookie is not None
+# Disposable browser state belongs to the same owner as the mixed-history fixtures.
+Path('/tmp/goalstats-auth-state.json').write_text(json.dumps({'cookies': [{
+    'name': 'goalstats_session', 'value': cookie.value, 'domain': '127.0.0.1',
+    'path': '/api', 'expires': -1, 'httpOnly': True, 'secure': False, 'sameSite': 'Lax',
+}], 'origins': []}))
 
 def get(path):
     response = client.get('/api/v1/' + path)
@@ -135,5 +146,4 @@ Path('/tmp/goalstats-normalized.json').write_text(json.dumps(receipt))
 Path('/artifacts/seed.json').write_text(json.dumps(receipt, indent=2))
 print('Backend contract checks PASS: 44 teams, 9 editions, 348 matches, 1081 goals; three known summaries; five exact v2 previews; read-only previews; 50 mixed-history records.')
 app.extensions['goalstats_database'].dispose()
-app.extensions['goalstats_cache'].close()
 database.dispose()

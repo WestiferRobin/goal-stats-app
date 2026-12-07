@@ -98,15 +98,16 @@ export function LoginForm() {
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full pr-16"
+              className="auth-password-input"
               required
             />
 
             <button
               type="button"
               aria-controls="password"
+              aria-pressed={showPassword}
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-pink-300"
+              className="auth-password-reveal text-sm font-semibold text-pink-300"
             >
               {showPassword ? "Hide" : "Show"}
             </button>

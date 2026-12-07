@@ -1,5 +1,6 @@
 "use client";
 
+import { currentSessionUser, subscribeSession } from "../api/session-state";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -17,6 +18,8 @@ export function AccountControls() {
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => subscribeSession(() => setUser(currentSessionUser() ?? null)), []);
 
   useEffect(() => {
     let active = true;

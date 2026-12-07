@@ -1,10 +1,9 @@
+import { browserSessionCookies, sessionCookie, trustedMutation } from "@/lib/api/gateway-security";
 import { isIP } from "node:net";
 import { request as backendRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/error";
 
 export const dynamic = "force-dynamic";
-
-const SESSION_COOKIE = "goalstats_session";
 
 const routes: Record<string, string[]> = {
   register: ["POST"],
@@ -154,38 +153,14 @@ async function forward(
     upstreamHeaders.Authorization = `Bearer ${token}`;
   }
 
-  // Forward only the approved authentication cookie.
-  const sessionCookie = request.headers
-    .get("cookie")
-    ?.split(";")
-    .map((cookie) => cookie.trim())
-    .find((cookie) => cookie.startsWith(`${SESSION_COOKIE}=`));
-
-  if (sessionCookie) {
-    upstreamHeaders.Cookie = sessionCookie;
-  }
+  const cookie = sessionCookie(request);
+  if (cookie) upstreamHeaders.Cookie = cookie;
 
   let body: unknown;
 
   if (request.method === "POST") {
-    const forwardedHost = request.headers
-      .get("x-forwarded-host")
-      ?.split(",")[0]
-      .trim();
-
-    const forwardedProto = request.headers
-      .get("x-forwarded-proto")
-      ?.split(",")[0]
-      .trim();
-
-    const publicOrigin =
-      forwardedHost && /^(http|https)$/.test(forwardedProto ?? "")
-        ? `${forwardedProto}://${forwardedHost}`
-        : new URL(request.url).origin;
-
-    if (request.headers.get("origin") !== publicOrigin) {
-      return problem(403, "Cross-origin requests are not allowed.");
-    }
+    if (!trustedMutation(request)) return problem(403, "Cross-origin or unverified requests are not allowed.");
+    upstreamHeaders["X-GoalStats-CSRF"] = "1";
 
     const raw = await request.text();
 
@@ -239,17 +214,8 @@ async function forward(
     // Forward only authentication cookies and adjust their path
     // to match the frontend proxy.
     if (path === "login" || path === "logout") {
-      for (const cookie of response.setCookies ?? []) {
-        if (!cookie.startsWith(`${SESSION_COOKIE}=`)) continue;
-
-        const rewrittenCookie = cookie
-          .replace(/;\s*Path=[^;]*/gi, "")
-          .replace(/;\s*Domain=[^;]*/gi, "");
-
-        headers.append(
-          "Set-Cookie",
-          `${rewrittenCookie}; Path=/api/auth`
-        );
+      for (const cookie of browserSessionCookies(response.setCookies ?? [])) {
+        headers.append("Set-Cookie", cookie);
       }
     }
 

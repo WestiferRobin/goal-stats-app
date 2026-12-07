@@ -11,13 +11,14 @@ import type { PredictionsViewController } from "../hooks/use-predictions";
 import { MetricCard, TeamStateCard } from "./prediction-cards";
 import { SavedPredictionHistory } from "./saved-prediction-history";
 
-type Props = Pick<PredictionsViewController, "result" | "history" | "error" | "historyError" | "saveMessage" | "saving" | "loadingHistory" | "scenarioId" | "historyOffset" | "uncertain" | "loadHistory" | "percentFraction" | "percentValue" | "saveSnapshot" | "loadSnapshot"> & { prediction: import("@/lib/football").PredictionPresentation; scenario: import("@/lib/football").ScenarioDisplay; historyPagination: React.ReactNode; discovery: React.ReactNode };
+type Props = Pick<PredictionsViewController, "authenticated" | "result" | "history" | "error" | "historyError" | "saveMessage" | "saving" | "loadingHistory" | "scenarioId" | "historyOffset" | "uncertain" | "loadHistory" | "percentFraction" | "percentValue" | "saveSnapshot" | "loadSnapshot"> & { prediction: import("@/lib/football").PredictionPresentation; scenario: import("@/lib/football").ScenarioDisplay; historyPagination: React.ReactNode; discovery: React.ReactNode };
 export function PredictionResults(controller: Props) {
- const {result,error,saveMessage,saving,loadingHistory,scenarioId,uncertain,loadHistory,percentFraction,percentValue,saveSnapshot,prediction,scenario,historyPagination,discovery}=controller;
+ const {authenticated,result,error,saveMessage,saving,loadingHistory,scenarioId,uncertain,loadHistory,percentFraction,percentValue,saveSnapshot,prediction,scenario,historyPagination,discovery}=controller;
  if(!result)return null;
  const context=<>
   <WorkspacePanel label="Prediction snapshot"><h2>{result.saved?"Saved snapshot":"Unsaved preview"}</h2><p className="workspace-chip">{result.saved?`SAVED · #${result.saved.prediction_id}`:"UNSAVED HYPOTHETICAL PREVIEW"}</p><p>{result.saved&&formatSavedDate(result.saved.generated_at)}</p><p>{result.saved?.model_version??prediction.model}</p>
-  <Button type="button" variant="primary" onClick={saveSnapshot} disabled={saving||!!uncertain}>{saving?"Saving...":scenarioId?"Generate another saved prediction":"Save new scenario and prediction"}</Button>
+  {!authenticated && <p><Link href="/login">Log in to save this preview</Link></p>}
+  <Button type="button" variant="primary" onClick={saveSnapshot} disabled={!authenticated||saving||!!uncertain}>{saving?"Saving...":scenarioId?"Generate another saved prediction":"Save new scenario and prediction"}</Button>
   <Button type="button" onClick={()=>void loadHistory()} disabled={loadingHistory}>{loadingHistory?"Loading History...":"Reload History"}</Button>
   <p className="small-copy">Saving creates a scenario, then generates a prediction in a separate request. Further generation uses the current saved scenario. Review records before retrying an uncertain save.</p></WorkspacePanel>
   {prediction.top_scorelines&&prediction.top_scorelines.length>0&&<WorkspacePanel label="Top scorelines"><h2>Top Scorelines</h2><div className="scoreline-list">{prediction.top_scorelines.map((row,index)=><div key={`${row.team1_goals}-${row.team2_goals}-${index}`}><span>{prediction.team1} {row.team1_goals} – {row.team2_goals} {prediction.team2}</span><strong>{percentFraction(row.probability)}</strong></div>)}</div></WorkspacePanel>}

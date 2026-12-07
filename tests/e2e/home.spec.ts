@@ -1,10 +1,16 @@
 import { expect, test } from "@playwright/test";
 
 const homeHeading = "Every match has a story. Make sense of yours.";
-test("Home retains its hero and feature cards without backend or legacy requests", async ({ page }) => {
+test("Home retains its hero and feature cards without football or legacy requests", async ({ page }) => {
   const calls: string[] = [], errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.route(/\/(?:items|actions)(?:[/?]|$)|\/api\//, async route => { calls.push(route.request().url()); await route.abort(); });
+  await page.route(/\/(?:items|actions)(?:[/?]|$)|\/api\//, async route => {
+    if (new URL(route.request().url()).pathname === "/api/auth/me") {
+      expect(route.request().method()).toBe("GET");
+      return route.fulfill({status: 401, json: {detail: "Authentication is required."}});
+    }
+    calls.push(route.request().url()); await route.abort();
+  });
   await page.goto("/?item=invalid");
   await expect(page).toHaveTitle("GoalStats");
   await expect(page.getByRole("heading", { level: 1, name: homeHeading })).toBeVisible();
@@ -53,7 +59,7 @@ for (const width of [320, 375, 768, 1280]) {
   });
 }
 
-test("all eight pages compose the shared shell without introducing account or mutation requests", async ({ page }) => {
+test("all eight pages compose the shared shell with read-only account checks and no mutation requests", async ({ page }) => {
   await page.route("**/api/football/**", async route => {
     expect(route.request().method()).toBe("GET");
     await route.fulfill({ json: [] });

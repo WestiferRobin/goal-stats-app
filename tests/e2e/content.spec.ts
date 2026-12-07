@@ -16,13 +16,17 @@ const testWithStaticNetwork = test.extend<{ staticNetwork: void }>({
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/*", async route => {
       const url = new URL(route.request().url());
+      if (url.origin === new URL(baseURL!).origin && url.pathname === "/api/auth/me") {
+        expect(route.request().method()).toBe("GET");
+        return route.fulfill({status: 401, json: {detail: "Authentication is required."}});
+      }
       if (url.origin !== new URL(baseURL!).origin || url.pathname.startsWith("/api/")) {
         unexpected.push(url.href);
         await route.abort();
       } else await route.continue();
     });
     await use();
-    expect(unexpected, "Static pages must not request APIs or external services").toEqual([]);
+    expect(unexpected, "Static pages must not request feature APIs or external services").toEqual([]);
     expect(errors).toEqual([]);
   }, { auto: true }],
 });

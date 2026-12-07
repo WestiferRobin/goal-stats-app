@@ -7,7 +7,7 @@ it("keeps generation genuinely bodyless and leaves uncertain failures visible wi
   const response = Response.json({ detail: "Unknown save outcome" }, { status: 503 });
   const fetch = vi.fn().mockResolvedValue(response); vi.stubGlobal("fetch", fetch);
   expect(await generatePrediction(7)).toBe(response);
-  expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/football/scenarios/7/predictions", { method: "POST" });
+  expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/football/scenarios/7/predictions", { method: "POST", headers: { "X-GoalStats-CSRF": "1" }, cache: "no-store", credentials: "same-origin" });
   const failure = new TypeError("Connection lost"); fetch.mockReset().mockRejectedValue(failure);
   await expect(generatePrediction(7)).rejects.toBe(failure);
   expect(fetch).toHaveBeenCalledTimes(1);
@@ -20,9 +20,9 @@ it("keeps durable detail/history reads separate and forwards cancellation and pa
   await getScenario(7, { signal });
   await getScenarios(50, 100, { signal });
   expect(fetch.mock.calls).toEqual([
-    ["/api/football/predictions/12", { signal }],
-    ["/api/football/scenarios/7/predictions?limit=50&offset=100", { signal }],
-    ["/api/football/scenarios/7", { signal }],
-    ["/api/football/scenarios?limit=50&offset=100", { signal }],
+    ["/api/football/predictions/12", { signal, cache: "no-store", credentials: "same-origin" }],
+    ["/api/football/scenarios/7/predictions?limit=50&offset=100", { signal, cache: "no-store", credentials: "same-origin" }],
+    ["/api/football/scenarios/7", { signal, cache: "no-store", credentials: "same-origin" }],
+    ["/api/football/scenarios?limit=50&offset=100", { signal, cache: "no-store", credentials: "same-origin" }],
   ]);
 });

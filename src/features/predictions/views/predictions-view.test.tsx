@@ -33,7 +33,7 @@ function backend(write?:(url:string,options:RequestInit)=>Promise<Response>){con
 });vi.stubGlobal('fetch',fetch);return fetch;}
 function previewMount(){sessionStorage.setItem('goalstats-current-prediction',JSON.stringify(preview));render(<PredictionsView/>);}
 it("creates a scenario then generates bodylessly and retains saved IDs",async()=>{
- const fetch=backend(async url=>Response.json(url==='/api/football/scenarios'?scenario:saved,{status:201}));previewMount();fireEvent.click(await screen.findByRole('button',{name:'Save new scenario and prediction'}));await screen.findByText('Prediction #9 saved for scenario #7.');const writes=fetch.mock.calls.filter(([,o])=>o?.method);expect(writes).toHaveLength(2);expect(JSON.parse(writes[0][1]!.body as string)).toEqual(input);expect(writes[1]).toEqual(['/api/football/scenarios/7/predictions',{method:'POST'}]);expect(window.location.search).toBe('?prediction_id=9');expect(sessionStorage.getItem('goalstats-pending-save')).toBeNull();
+ const fetch=backend(async url=>Response.json(url==='/api/football/scenarios'?scenario:saved,{status:201}));previewMount();fireEvent.click(await screen.findByRole('button',{name:'Save new scenario and prediction'}));await screen.findByText('Prediction #9 saved for scenario #7.');const writes=fetch.mock.calls.filter(([,o])=>o?.method);expect(writes).toHaveLength(2);expect(JSON.parse(writes[0][1]!.body as string)).toEqual(input);expect(writes[1]).toEqual(['/api/football/scenarios/7/predictions',{method:'POST',headers:{'X-GoalStats-CSRF':'1'},cache:'no-store',credentials:'same-origin'}]);expect(window.location.search).toBe('?prediction_id=9');expect(sessionStorage.getItem('goalstats-pending-save')).toBeNull();
 });
 it("retains scenario identity after rejected generation and retries only generation",async()=>{
  let fail=true;const fetch=backend(async url=>url==='/api/football/scenarios'?Response.json(scenario,{status:201}):fail?Response.json({detail:'Rejected'},{status:400}):Response.json(saved,{status:201}));previewMount();fireEvent.click(await screen.findByRole('button',{name:'Save new scenario and prediction'}));await screen.findByText(/Scenario #7 is retained/);expect(window.location.search).toBe('?scenario_id=7');fail=false;fireEvent.click(screen.getByRole('button',{name:'Generate another saved prediction'}));await screen.findByText('Prediction #9 saved for scenario #7.');expect(fetch.mock.calls.filter(([url,o])=>url==='/api/football/scenarios'&&o?.method)).toHaveLength(1);
@@ -155,7 +155,7 @@ it('saves a real v2 preview through create then bodyless generation',async()=>{
  expect(writes).toHaveLength(2);
  const {extra_minute,status,...create}={...fixture.request,team1_shots:4};void extra_minute;void status;
  expect(JSON.parse(writes[0][1]!.body as string)).toEqual(create);
- expect(writes[1]).toEqual(['/api/football/scenarios/7/predictions',{method:'POST'}]);
+ expect(writes[1]).toEqual(['/api/football/scenarios/7/predictions',{method:'POST',headers:{'X-GoalStats-CSRF':'1'},cache:'no-store',credentials:'same-origin'}]);
  expect(window.location.search).toBe(`?prediction_id=${fixture.saved.prediction_id}`);
  expect(sessionStorage.getItem('goalstats-pending-save')).toBeNull();
 });
