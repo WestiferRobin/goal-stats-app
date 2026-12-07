@@ -23,7 +23,7 @@ export function PageLayout({ currentPath, children, variant = "analysis", accoun
   const layout = layouts[variant];
   return <div data-page={currentPath.slice(1) || "home"} className={`application-shell ${layout.outer}`} style={{ backgroundImage: layout.background }}>
     <div className="application-container">
-      <ApplicationHeader currentPath={currentPath} accountControls={accountControls} />
+    <ApplicationHeader currentPath={currentPath} accountControls={accountControls}/>
       <main id="main-content" tabIndex={-1} className={`application-main ${currentPath === "/" ? "" : ["/about", "/blog", "/project"].includes(currentPath) ? "content-view" : "feature-view"}`}>{children}</main>
       <ApplicationFooter />
     </div>

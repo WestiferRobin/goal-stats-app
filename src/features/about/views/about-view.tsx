@@ -1,10 +1,19 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { PageLayout } from "@/components/layout/page-layout";
 import { FeatureWorkspace, WorkspacePanel } from "@/components/layout/feature-workspace";
 import { SectionNavigation } from "@/components/ui/section-navigation";
 
-export default function AboutView() {
- return <PageLayout currentPath="/about" variant="content"><div className="information-view about-workspace">
+export default function AboutView({
+  accountControls,
+}: {
+  accountControls?: ReactNode;
+} = {}) {
+ return <PageLayout
+ currentPath="/about"
+ variant="content"
+ accountControls={accountControls}
+><div className="information-view about-workspace">
  <header className="information-heading"><p className="information-eyebrow">The people behind GoalStats</p><h1>A shared curiosity. A clearer game.</h1><p>Team Squared brings football data, thoughtful design and practical research together.</p></header>
  <FeatureWorkspace label="About Team Squared"><SectionNavigation label="About sections" syncHash sections={[
  {id:"team",label:"Our team",content:<><h2 className="sr-only">Team Roles</h2><div className="people-grid">

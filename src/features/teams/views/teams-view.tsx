@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { useTeams } from "../hooks/use-teams";
@@ -7,12 +8,20 @@ import { TeamSelection } from "../components/team-selection";
 
 import { PageLayout } from "@/components/layout/page-layout";
 
-export default function TeamsView() {
+export default function TeamsView({
+  accountControls,
+}: {
+  accountControls?: ReactNode;
+} = {}) {
   const controller = useTeams();
   const { teams, loading, error } = controller;
 
   return (
-    <PageLayout currentPath="/teams" variant="analysis">
+    <PageLayout
+  currentPath="/teams"
+  variant="analysis"
+  accountControls={accountControls}
+>
 
       <section className="data-workspace teams-workspace">
 

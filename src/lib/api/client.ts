@@ -9,7 +9,13 @@ type Options = {
   timeoutMs?: number;
   cache?: RequestCache;
 };
-export type ApiResponse = { data: unknown; status: number; mediaType: string; location: string | null };
+export type ApiResponse = {
+  data: unknown;
+  status: number;
+  mediaType: string;
+  location: string | null;
+  setCookies?: string[];
+};
 
 export async function request(url: string, options: Options = {}): Promise<ApiResponse> {
   const controller = new AbortController();
@@ -53,7 +59,13 @@ export async function request(url: string, options: Options = {}): Promise<ApiRe
       try { data = await response.json(); }
       catch (error) { if (controller.signal.aborted) throw error; throw new ApiError("contract"); }
     }
-    return { data, status: response.status, mediaType, location: response.headers.get("location") };
+    return {
+      data,
+      status: response.status,
+      mediaType,
+      location: response.headers.get("location"),
+      setCookies: response.headers.getSetCookie(),
+    };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (options.signal?.aborted) throw new ApiError("cancelled");
