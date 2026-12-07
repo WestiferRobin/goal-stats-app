@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+// This isolated suite stubs football data and runs without a backend. Account transitions
+// and service failures are exercised against the real service in tests/auth.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/auth/me", route => {
+    expect(route.request().method()).toBe("GET");
+    return route.fulfill({status: 401, json: {detail: "Authentication is required."}});
+  });
+});
+
 const homeHeading = "Every match has a story. Make sense of yours.";
 test("Home retains its hero and feature cards without football or legacy requests", async ({ page }) => {
   const calls: string[] = [], errors: string[] = [];

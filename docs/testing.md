@@ -254,3 +254,26 @@ The accepted wireframe ZIP SHA-256 is `892d4ac9b0cafa61d9cadf100a9a29b17d5ed945d
 Older asset hashes in original reports describe earlier baselines, not replacements for these accepted files.
 
 The final December 2 run also passed 52 Node lifecycle/configuration checks, 11 runner-safety checks, two Compose checks, Docker tooling/runtime builds and actual context exclusion of distribution assets/private configuration. Native startup returned HTTP 200 for eight routes and fourteen assets. All 48 real backtest calls returned 200 with logged durations 0.022–4.2 seconds. Installed Compose was 5.8.1; configuration compatibility tests do not establish execution on Compose 2.22. Real persisted create/PATCH responses were lost deliberately and reconciled without automatic write replay. These observations do not replace future runtime verification.
+
+## Final full-stack certification — December 7, 2026
+
+The integrated application passed local semester-submission certification. Backend:
+2,034 tests in `make test`; 2,039 in full `make certify` (1,489 unit + 550 integration,
+zero skipped), with 96.257095% combined statement/branch coverage against the unchanged
+95% gate. Frontend: 535 unit/component tests, 52 lifecycle/configuration checks,
+11 runner-safety checks, two Compose checks, lint, typecheck and production builds;
+54 normalized browser cases, five real-account browser cases and 36 default browser
+cases. Default and unit reruns are overlapping regressions, not additional unique cases.
+
+The normalized Next process now declares its exact trusted loopback origin; isolated
+Home/default browser fixtures declare a guest session. These fixture corrections do
+not weaken origin, CSRF, authentication or coverage checks. The pinned-source backend
+acceptance test retains real owner/session continuity across imports and restart.
+Ten-view captures cover 320, 390, 768 and 1440px. All databases were owned disposable
+PostgreSQL fixtures; no production database was connected.
+
+The sibling `goalstats-full-certification-2026-12-07/` directory contains `report.html`,
+raw logs, exact counts, execution/UTC timings, coverage JSON/XML/JUnit, 40 primary
+screenshots and cleanup/source-preservation receipts. Failed diagnostic attempts remain
+in the report, including the external Docker Desktop interruption and corrected test
+setup failures. This evidence is local and is not a hosted deployment attestation.

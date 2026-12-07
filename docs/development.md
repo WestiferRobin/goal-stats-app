@@ -66,4 +66,4 @@ Use Node.js 24.22.3 and npm 11.19.1. Supported policy: Node >=24.22.3 <25 and np
 
 ## Extending the frontend
 
-Follow [architecture](architecture.md) and the four feature guides. Keep routes thin, workflow state in feature hooks, requests in resource-owned API modules and shared native controls in `src/components/ui`. Preserve cancellation, safe drafts and uncertain-write recovery. Authentication is planned in the [Gold Team guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).
+Follow [architecture](architecture.md) and the four feature guides. Keep routes thin, workflow state in feature hooks, requests in resource-owned API modules and shared native controls in `src/components/ui`. Preserve cancellation, safe drafts and uncertain-write recovery. Authentication is implemented in `src/features/auth`; the backend contract remains documented in the [Gold Team guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).

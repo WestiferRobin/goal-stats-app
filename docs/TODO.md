@@ -2,7 +2,7 @@
 
 ## Required for Final Submission
 
-- [ ] Include the intended documentation files in the eventual reviewed submission change set.
+- [x] Include the intended documentation files in the eventual reviewed submission change set.
 
 ## Gold Team Implementation Requirements
 
@@ -14,16 +14,17 @@
 
 ## Final Validation
 
-- [ ] Run applicable unit, lint, type, build, default browser and owned normalized regression checks after implementation.
+- [x] Run applicable unit, lint, type, build, default browser and owned normalized regression checks after implementation.
 - [x] Verify guest/User A/User B behavior, expiration, logout and private-state isolation through the real backend.
 - [x] Verify no automatic mutation replay after authentication recovery or lost responses.
-- [ ] Recheck all eight views, responsive header clearance, keyboard access and contained scrolling.
-- [ ] Reconcile documentation with completed authentication and verify authorized deployment readiness.
+- [x] Recheck all ten views, responsive header clearance, keyboard access and contained scrolling.
+- [x] Reconcile documentation with completed authentication and review local production configuration, migrations and deployment risks.
+- [ ] Verify the hosted environment and live application under a separately authorized deployment.
 
 ## Known Limitations
 
 - Saved scenarios and predictions require a verified session. Other users’ and legacy ownerless records remain inaccessible; service credentials never establish record ownership.
-- Full normalized certification and deployment readiness remain deferred. The normalized fixtures now establish their own authenticated owner; that complete suite has not been run for this integration.
+- Local full-stack certification passed on December 7, 2026; hosted deployment readiness remains unverified. Normalized fixtures establish their own authenticated owner and explicit trusted origin.
 - Research/evidence exclusions remain explicit; retrospective results do not prove prospective accuracy.
 - A previously observed intermittent backtesting timeout remains a historical integration risk; see [verification evidence](testing.md#verification-evidence).
 - Dated local test results do not certify the current hosted application.
@@ -36,7 +37,7 @@
 
 See [architecture](architecture.md), [development](development.md), [testing](testing.md)
 and the single [Gold Team implementation guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).
-Authentication integration is complete locally. Final application certification and deployment remain pending.
+Authentication integration and final local application certification are complete. Hosted deployment remains pending.
 
 ## December 7, 2026 — Frontend authentication integration
 
@@ -45,5 +46,16 @@ Authentication integration is complete locally. Final application certification 
 - Added session revalidation, cross-tab transitions, stale-response rejection, private-state clearing, guest preview retention through login and explicit login links for saved workflows. Uncertain writes remain manual recovery operations.
 - Added the isolated `scripts/test-auth.py` runner for real PostgreSQL, Flask and Next gateway/browser coverage. It also builds production output and runs default Home/Content/Demo regressions; it does not run final normalized certification.
 - Corrected password reveal spacing and touch targets; checked account layouts at 320, 390, 768 and 1440px.
-- Focused verification passed: 535 Vitest tests, five real auth integration/browser cases, 36 default browser cases, lint, typecheck and production build; plus 52 lifecycle, 11 runner-safety and two Compose checks. Full final certification remains unchecked above.
+- Focused verification passed: 535 Vitest tests, five real auth integration/browser cases, 36 default browser cases, lint, typecheck and production build; plus 52 lifecycle, 11 runner-safety and two Compose checks. Full final certification was subsequently completed below.
 - See [testing](testing.md#focused-authentication-integration) for commands, scope and evidence limitations.
+
+## December 7, 2026 — Final full-stack certification
+
+- Backend `make test`: 2,034 passed, five pinned-source cases reserved for certification. Full `make certify`: 2,039 passed (1,489 unit, 550 integration), zero skipped; combined statement/branch coverage 96.257095% against the unchanged 95% gate.
+- Frontend: 535 unit/component tests in 36 files; 52 lifecycle/configuration, 11 runner-safety and two Compose checks; lint, typecheck and production builds passed. Docker `make test` and `make _e2e` passed.
+- Full normalized integration: 54 browser cases and 36 default regressions passed against the integrated backend source. Real historical data, public previews, private saved workflows, uncertainty recovery, tournaments and backtesting passed.
+- Real account acceptance: five browser cases plus 36 default regressions passed, including guest/register/login/logout, refresh, expiration, User A/B and ownerless-record isolation, populated cross-tab private-state clearing and no automatic mutation replay.
+- Captured all ten views at 320, 390, 768 and 1440px: 40 primary captures, plus the normalized run's section captures (148 normalized images total). Reviewed representative desktop/mobile and account captures.
+- Confirmed fixture corrections: explicit guest session in isolated default browser tests; trusted origin scoped only to the normalized Next process. Product source and security checks are unchanged. Auth screenshot setup resets scroll/focus and excludes development-tool chrome.
+- Reviewed both repositories' documentation, migration compatibility, PostgreSQL-only application configuration, production image and team/source preservation. No push, master merge, deployment or production database changes.
+- Consolidated local HTML report, exact timings, failed attempts, coverage, screenshots and cleanup receipts: sibling directory `goalstats-full-certification-2026-12-07/report.html` (local evidence, not published).

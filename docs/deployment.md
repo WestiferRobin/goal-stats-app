@@ -42,15 +42,15 @@ React props, browser storage, URLs or logs for the token. Changes to Vercel vari
 require a new deployment. Validate actual function duration against the proxy's
 30-second upstream timeout and Render cold-start behavior before deployment.
 
-In the current unauthenticated application, visitors may preview, create/save and edit shared
-scenarios without accounts. Saved records are public and editable by other visitors;
-there is no individual ownership. Service authentication identifies Next.js, not the
-visitor. Repeated writes consume resources; no reliable distributed rate limiter has
-been verified. Existing request validation and the 32768-character body cap remain
-(the cap is checked after reading the body, not a streaming byte limit). Any required
-shared abuse enforcement is a separate deployment decision. User authentication and
-ownership remain future product work; no account framework is introduced here.
-
+Public catalog exploration, hypothetical previews, tournament simulation and backtesting
+do not require an end-user account. Saved scenarios and predictions require a valid
+session; Flask derives ownership from that session and hides other users’ and legacy
+ownerless records. The service token identifies Next.js, never the visitor.
+Credential attempts use PostgreSQL-backed limits across workers. Because the backend
+uses its connection address, a shared gateway can share an IP budget; validate expected
+traffic before release. Existing body limits and validation remain (body limits are
+checked after reading, not a streaming byte cap). General saved-write abuse quotas
+are not implemented by these credential limits.
 
 ## Authentication gateway origin and cookies
 

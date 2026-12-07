@@ -4,6 +4,16 @@ import { execFileSync } from "node:child_process";
 const fixture = JSON.parse(readFileSync(process.env.AUTH_TEST_FIXTURE!, "utf8"));
 const password = "A focused authentication password!";
 const headers = {Origin: process.env.APP_TEST_BASE_URL!, "X-GoalStats-CSRF": "1"};
+async function capture(page: Page, file: string, fullPage = true) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo(0, 0);
+  });
+  // Exclude development-tool chrome from artifacts, as in normalized view captures.
+  await page.addStyleTag({content: "nextjs-portal { display:none !important }"});
+  await page.screenshot({path: `${process.env.AUTH_TEST_ARTIFACTS}/${file}`, fullPage});
+}
 async function account(request: APIRequestContext, email: string) {
   expect((await request.post("/api/auth/register", {headers, data: {email, password}})).status()).toBe(201);
   expect((await request.post("/api/auth/login", {headers, data: {email, password}})).status()).toBe(200);
@@ -36,15 +46,22 @@ test("guest register login refresh logout and password controls at mobile widths
     const button = await reveal.boundingBox();
     expect(button!.x + button!.width).toBeLessThanOrEqual(input!.x + input!.width);
     expect(button!.height).toBeGreaterThanOrEqual(44);
+    await capture(page, `register-${width}.png`);
   }
   await page.getByRole("button", {name: /Create account/}).click();
   await expect(page).toHaveURL(/\/login/);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    await expect(page.getByRole("heading", {name: "Welcome back"})).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await capture(page, `login-${width}.png`);
+  }
   await uiLogin(page, "ui@example.test");
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({width, height: 900});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page.getByRole("button", {name: "Log out"})).toBeVisible();
-    await page.screenshot({path: `${process.env.AUTH_TEST_ARTIFACTS}/account-${width}.png`});
+    await capture(page, `account-${width}.png`, false);
   }
   const cookies = await page.context().cookies();
   expect(cookies.filter(c => c.name === "goalstats_session")).toEqual([expect.objectContaining({path: "/api", httpOnly: true, sameSite: "Lax"})]);
@@ -109,13 +126,24 @@ test("expiration clears private browser state and never replays pending writes",
 
 test("another tab account change clears the previous account's pending state", async ({page}) => {
   await account(page.request, "switch-a@example.test");
-  await page.goto("/predictions");
+  const created = await page.request.post("/api/football/scenarios", {headers, data: {...fixture.input, title: "Private User A scenario"}});
+  expect(created.status()).toBe(201);
+  const scenario = await created.json();
+  const generated = await page.request.post(`/api/football/scenarios/${scenario.scenario_id}/predictions`, {headers});
+  expect(generated.status()).toBe(201);
+  const prediction = await generated.json();
+  await page.goto(`/predictions?prediction_id=${prediction.prediction_id}`);
+  await expect(page.getByRole("heading", {level: 1})).toContainText("First");
   await expect(page.getByText("switch-a@example.test", {exact: true})).toBeVisible();
   await page.evaluate(() => sessionStorage.setItem("goalstats-pending-save", '{"kind":"create"}'));
   const other = await page.context().newPage();
   expect((await other.request.post("/api/auth/register", {headers, data: {email: "switch-b@example.test", password}})).status()).toBe(201);
   await uiLogin(other, "switch-b@example.test");
   await expect(page.getByText("switch-b@example.test", {exact: true})).toBeVisible();
+  await expect(page.getByRole("heading", {name: "No Prediction Loaded"})).toBeVisible();
+  await expect(page.getByText("The requested football record was not found.", {exact: true})).toBeVisible();
+  expect(await page.locator("body").textContent()).not.toContain("Private User A scenario");
+  expect((await page.request.get(`/api/football/predictions/${prediction.prediction_id}`)).status()).toBe(404);
   expect(await page.evaluate(() => sessionStorage.getItem("goalstats-pending-save"))).toBeNull();
   await other.close();
 });
@@ -149,5 +177,5 @@ test("a lost real generation response survives refresh without replaying a write
   await expect(page.getByText(/A prediction generation may have completed/)).toBeVisible();
   expect(writes).toBe(2);
   expect(JSON.parse((await page.evaluate(() => sessionStorage.getItem("goalstats-pending-save")))!)).toEqual({kind: "generate", scenario_id: id});
-  await page.screenshot({path: `${process.env.AUTH_TEST_ARTIFACTS}/uncertain-recovery.png`, fullPage: true});
+  await capture(page, "uncertain-recovery.png");
 });

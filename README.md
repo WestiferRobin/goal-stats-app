@@ -20,6 +20,8 @@ PostgreSQL persistence, migrations and HTTP contracts.
 | About `/about` | Project scope, team portraits and author reflections |
 | Blog `/blog` | Complete attributed reflections and reading navigation |
 | Project `/project` | Usage, data model, resources and historical academic deliverables |
+| Login `/login` | Email/password login and session verification |
+| Register `/register` | Validated account creation and password confirmation |
 
 ## Technology Stack
 
@@ -106,11 +108,11 @@ The accepted visual reference is `assets/goal-stats-wireframes.zip`, including L
 and Register; it is not runtime content or a complete interaction specification.
 The original PDFs in `public/deliverables/` and ER image are preserved **Phase 1**
 academic artifacts. Use the [current backend database description](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/database.md#current-schema)
-for the implemented 11-table schema. The wireframe ZIP is distributed separately; a Git clone does not contain it.
+for the implemented 13-table schema. The wireframe ZIP is distributed separately; a Git clone does not contain it.
 
 ## Project Status
 
-The eight views are implemented. `/demo` is a separate static historical reference.
-Authentication and private-record enforcement remain Tasks 13–14; saved records are
-currently shared. Research outputs retain their evidence limitations and are not
+All ten views are implemented. `/demo` is a separate static historical reference.
+Authentication and private-record enforcement are integrated. Saved scenarios and
+predictions require their owner’s session; public exploration and previews remain available. Research outputs retain their evidence limitations and are not
 proof of prospective prediction accuracy. See [remaining work](docs/TODO.md).
