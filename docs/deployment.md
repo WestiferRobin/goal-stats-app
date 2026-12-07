@@ -16,6 +16,7 @@ Configure these server-only values in the approved Vercel environment scope:
 ```dotenv
 FOOTBALL_API_BASE_URL=https://goal-stats-service.onrender.com
 SERVICE_API_TOKEN=<private matching Render credential>
+GOALSTATS_APP_ORIGIN=https://<approved-production-domain>
 ```
 
 The browser calls `/api/football/*`; the route handler reads the origin at request
@@ -73,5 +74,5 @@ The backend `/api/v1` session path maps to frontend `/api`, preserving HttpOnly,
 SameSite and Secure attributes. Its old `/api/v1/auth` deletion maps separately to
 `/api/auth`, so it cannot erase the new session. Logout expires both paths.
 Public previews remain unauthenticated; saved-record authorization belongs to the
-backend session owner, independently of the service token. Hosted verification
-and final certification are still required before a separately authorized deploy.
+backend session owner, independently of the service token. Local full-stack certification passed on December 7, 2026. Hosted configuration
+and live verification remain required under a separately authorized release.

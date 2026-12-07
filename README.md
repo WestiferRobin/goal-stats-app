@@ -59,7 +59,9 @@ make run
 Start the backend first. Setup preserves existing `.env.local` files and starts
 nothing. Backend startup prepares its local schema; frontend startup never manages
 backend infrastructure. Use the printed frontend URL (`APP_PORT` defaults to 3000).
-Native frontend configuration uses `FOOTBALL_API_BASE_URL=http://127.0.0.1:5100`.
+For a fully local stack, set `FOOTBALL_API_BASE_URL=http://127.0.0.1:5100`
+in `.env.local`; the example otherwise selects Render and requires its private
+service credential for mutations. Open the printed `http://127.0.0.1:<APP_PORT>` URL.
 Keep credentials private. Stop native servers with Ctrl+C.
 
 ## Development
@@ -83,7 +85,7 @@ and troubleshooting are in [development](docs/development.md).
 After dependencies are prepared, host checks are `npm run lint`, `npm run typecheck`,
 `npm run test:unit` and `npm run build`. `make _e2e` owns a disposable frontend for
 Home/Content/Demo browser checks. `make _e2e-normalized` exercises actual frontend,
-Flask and disposable PostgreSQL/Redis workflows, including populated visual captures.
+Flask and disposable PostgreSQL workflows, including populated visual captures.
 See [testing](docs/testing.md) for prerequisites, selection and safety boundaries.
 Dated evidence and its limitations are summarized in [testing](docs/testing.md#verification-evidence).
 

@@ -22,7 +22,7 @@ export function configuration(root = process.cwd(), inherited = process.env) {
     if (inherited[key] !== undefined && inherited[key] !== (values[key] ?? '')) throw new Error(`Conflicting inherited ${key}; use .env.local instead (value omitted).`);
   }
   if (inherited.PORT !== undefined && inherited.PORT !== port) throw new Error('Conflicting inherited PORT; use APP_PORT in .env.local.');
-  return { ...inherited, ...values, APP_PORT: port, NODE_ENV: 'development', GOALSTATS_LOCAL_DOCKER: '', NEXT_TELEMETRY_DISABLED: '1' };
+  return { ...inherited, ...values, APP_PORT: port, NODE_ENV: 'development', GOALSTATS_LOCAL_DOCKER: '', NEXT_TELEMETRY_DISABLED: '1', GOALSTATS_APP_ORIGIN: `http://127.0.0.1:${Number(port)}` };
 }
 
 export async function checkPort(port) {

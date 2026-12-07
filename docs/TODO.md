@@ -59,3 +59,10 @@ Authentication integration and final local application certification are complet
 - Confirmed fixture corrections: explicit guest session in isolated default browser tests; trusted origin scoped only to the normalized Next process. Product source and security checks are unchanged. Auth screenshot setup resets scroll/focus and excludes development-tool chrome.
 - Reviewed both repositories' documentation, migration compatibility, PostgreSQL-only application configuration, production image and team/source preservation. No push, master merge, deployment or production database changes.
 - Consolidated local HTML report, exact timings, failed attempts, coverage, screenshots and cleanup receipts: sibling directory `goalstats-full-certification-2026-12-07/report.html` (local evidence, not published).
+
+## December 7, 2026 — Release qualification
+
+- Verified certified baseline, fetched remote references and reviewed master divergence and teammate preservation. No release operations performed.
+- Corrected deployment documentation to require the explicit trusted frontend origin. Frontend native/Docker launchers now supply their advertised loopback origin; gateway security is unchanged.
+- Release and academic qualification remain BLOCKED on provider configuration/revision evidence, backup and isolated restore rehearsal, and final rubric deliverables (including personal reflections and Canvas requirements).
+- See [release gate](release.md). Consolidated local report: sibling `goalstats-release-readiness-2026-12-07/report.html`; original full certification evidence is preserved.

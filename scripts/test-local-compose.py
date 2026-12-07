@@ -21,6 +21,7 @@ class LocalComposeTests(unittest.TestCase):
         app = self.resolve('http://host.docker.internal:5100')
         self.assertEqual(app['environment']['FOOTBALL_API_BASE_URL'], 'http://host.docker.internal:5100')
         self.assertEqual(app['environment']['GOALSTATS_LOCAL_DOCKER'], '1')
+        self.assertEqual(app['environment']['GOALSTATS_APP_ORIGIN'], 'http://127.0.0.1:3001')
         self.assertEqual(app['ports'][0]['published'], '3001')
         self.assertEqual(app['ports'][0]['host_ip'], '127.0.0.1')
         # Compose 2.22 serializes ':'; newer releases normalize the separator to '='.
