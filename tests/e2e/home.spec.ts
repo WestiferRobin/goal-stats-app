@@ -142,7 +142,7 @@ for (const width of [1440, 768, 390, 320]) test(`sticky shared header and cleara
   await page.setViewportSize({ width, height: 1000 });
   await page.route('**/api/football/**', route => route.fulfill({ json: [] }));
   for (const [name, path] of [['Home','/'],['Matches','/matches'],['Teams','/teams'],['Predictions','/predictions'],['Analytics','/analytics'],['About','/about'],['Blog','/blog'],['Project','/project']]) {
-    await page.goto(path); await page.waitForLoadState('networkidle');
+    await page.goto(path); // The assertions below wait for the required rendered state.
     const header = page.getByRole('banner');
     await expect(header).toHaveCSS('position', 'sticky'); await expect(header).toHaveCSS('z-index', '20');
     await expect(header.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');

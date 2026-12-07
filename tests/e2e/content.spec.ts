@@ -94,10 +94,11 @@ testWithStaticNetwork("Project local deliverables and full-size diagram return u
     ["Database Product Document", "/deliverables/database-product-document.pdf", "application/pdf"],
     ["Open full-size ER diagram", "/images/goal-stats-er-diagram.png", "image/png"],
   ];
-  for (const [name, path, mime] of resources) {
+  const responses = await Promise.all(resources.map(([, path]) => request.get(path, { maxRedirects: 0 })));
+  for (const [index, [name, path, mime]] of resources.entries()) {
     await selectProjectHeading(page, name === "Open full-size ER diagram" ? "Database Design" : "Phase 1 Deliverables");
     await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
-    const response = await request.get(path, { maxRedirects: 0 });
+    const response = responses[index];
     expect(response.status(), path).toBe(200);
     expect(response.headers()["content-type"].split(";")[0], path).toBe(mime);
     expect((await response.body()).byteLength, path).toBeGreaterThan(0);

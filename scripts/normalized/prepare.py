@@ -11,7 +11,7 @@ from alembic.config import Config
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import make_url
 from infra.resources.db import Database
-from football.team_ratings import SOURCE_SHA
+from engine.ratings.base import SOURCE_SHA
 from settings.environment import load_application
 
 session = os.environ.get('NORMALIZED_SESSION', '')
@@ -40,8 +40,8 @@ os.chdir('/service')
 config = Config('/service/alembic.ini')
 command.upgrade(config, 'head')
 from main import create_app
-from football.historical_dataset import APPROVED_DATASETS
-from football.historical_import import import_historical_dataset
+from engine.data.catalog import APPROVED_DATASETS
+from engine.data.importer import import_historical_dataset
 from settings.database import ImportTarget
 for dataset in APPROVED_DATASETS:
     import_historical_dataset(database, Path('/source'), ImportTarget('test', 'postgres', url.database), dataset_id=dataset, dry_run=False)
