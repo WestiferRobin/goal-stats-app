@@ -1,3 +1,21 @@
+## Final rubric acceptance follow-up
+
+The six-page CS 514 assignment rubric was reviewed against all twelve deliverables.
+A fresh canonical export revealed a changed second slide in the Phase 2 presentation;
+the public PDF and its provenance checksum were refreshed without editing the deck.
+The other eleven PDFs matched their current canonical exports byte-for-byte.
+No application, authentication, backend or database implementation changed.
+
+Focused live acceptance passed registration/login/session restoration, four protected
+workspaces, scenario/prediction creation and retrieval through a separate login,
+cross-account record denial (404), historical match access, saved-prediction Analytics,
+a four-team/1,000-run simulation, and logout. A three-case strict historical backtest
+returned HTTP 200 with unavailable status, zero eligible and three excluded cases;
+this confirms the documented eligibility behavior, not predictive performance.
+CSRF/foreign-origin requests returned 403; logged-out private requests returned 401.
+Manual Canvas, presentation performance and confidential peer evaluations remain
+individual responsibilities; no completion receipts are asserted.
+
 # Final documentation release — December 7, 2026
 
 The user authorized this documentation release, including commits, pushes and the
