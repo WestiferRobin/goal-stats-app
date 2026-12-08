@@ -1,14 +1,16 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { observeSession } from "@/features/auth/api/session-state";
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { buildTournamentRequest } from "../domain/tournament";
 import { catalog, responseFor, validDraft } from "../domain/tournament.fixtures";
 import { loadTournamentTeams, simulateTournament } from "./tournament";
+beforeEach(() => observeSession({user_id: 1, email: "fixture@example.test", created_at: "2026-12-07T00:00:00Z"}));
 afterEach(() => vi.unstubAllGlobals());
 it("posts the exact ordered contract through the existing proxy with cancellation", async () => {
   const draft = validDraft(); draft.seed = "0"; draft.participants.reverse();
   const request = buildTournamentRequest(draft), signal = new AbortController().signal;
   const fetch = vi.fn().mockResolvedValue(Response.json(responseFor(draft))); vi.stubGlobal("fetch", fetch);
   expect((await simulateTournament(request, signal)).seed).toBe(0);
-  expect(fetch).toHaveBeenCalledWith("/api/football/competitions/simulate", { method: "POST", headers: { "Content-Type": "application/json", "X-GoalStats-CSRF": "1" }, body: JSON.stringify(request), signal });
+  expect(fetch).toHaveBeenCalledWith("/api/football/competitions/simulate", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-GoalStats-CSRF": "1" }, body: JSON.stringify(request), signal });
   expect(Object.keys(request.teams[0]).sort()).toEqual(["team_id", "fifa_rank", "offense", "defense", "form", "star_power", "clutch"].sort());
 });
 it("validates catalog records and rejects duplicate IDs", async () => {

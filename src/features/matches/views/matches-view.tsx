@@ -24,8 +24,9 @@ export default function MatchesView({
   currentPath="/matches"
   variant="matches"
   accountControls={accountControls}
-><div className="data-workspace matches-workspace">
-  <header className="data-heading"><p className="information-eyebrow">Match workspace</p><h1>Build Your Match Scenario</h1><p>Choose two teams, define the match state and generate a hypothetical preview.</p><span className="workspace-chip">{savedScenario?`SAVED SCENARIO #${savedScenario.scenario_id}`:"UNSAVED SCENARIO"}</span></header>
+  heading={<header className="data-heading"><p className="information-eyebrow">Match workspace</p><h1>Build Your Match Scenario</h1><p>Choose two teams, define the match state and generate a hypothetical preview.</p></header>}
+><div className="data-workspace matches-workspace"><span className="workspace-chip">{savedScenario?`SAVED SCENARIO #${savedScenario.scenario_id}`:"UNSAVED SCENARIO"}</span>
+
   {scenarioLoading&&<Feedback>Loading saved inputs...</Feedback>}{scenarioError&&<Feedback role="alert">{scenarioError}</Feedback>}{scenarioMessage&&<Feedback>{scenarioMessage}</Feedback>}
   {catalogLoading&&<Feedback>Loading teams...</Feedback>}{catalogError&&<><Feedback role="alert">{catalogError}</Feedback><Button disabled={catalogLoading} onClick={retryTeams}>Retry teams</Button></>}
   {savedScenario&&<p className="workspace-note">Editing scenario #{savedScenario.scenario_id}. Team and strength changes require a new scenario. <Link href={`/predictions?scenario_id=${savedScenario.scenario_id}`}>Open saved predictions</Link>{patchUncertain&&<a href={`/matches?scenario_id=${savedScenario.scenario_id}`}>Reopen saved scenario to inspect update</a>}</p>}

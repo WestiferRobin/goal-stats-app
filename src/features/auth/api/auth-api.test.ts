@@ -31,3 +31,38 @@ it("does not interpret an unavailable service as logout or erase uncertain-write
   expect(state.currentSessionUser()).toEqual(user);
   expect(sessionStorage.getItem("goalstats-pending-save")).not.toBeNull();
 });
+
+it("deduplicates concurrent account checks but starts fresh verification after an account transition", async () => {
+  const pending: ((r: Response) => void)[] = [];
+  const fetch = vi.fn(() => new Promise<Response>(resolve => pending.push(resolve)));
+  vi.stubGlobal("fetch", fetch);
+  const api = await import("./auth-api");
+  const state = await import("./session-state");
+  const first = api.getCurrentUser();
+  expect(api.getCurrentUser()).toBe(first);
+  state.observeSession(null);
+  const second = api.getCurrentUser();
+  expect(second).not.toBe(first);
+  pending[0](Response.json(user));
+  expect(await first).toBeNull();
+  pending[1](Response.json({}, {status: 401}));
+  expect(await second).toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+it("ignores a stale network failure after a successful login", async () => {
+  let reject!: (error: Error) => void;
+  vi.stubGlobal("fetch", vi.fn().mockImplementationOnce(() => new Promise<Response>((_, fail) => {reject = fail;})).mockResolvedValueOnce(Response.json(user)));
+  const api = await import("./auth-api");
+  const old = api.getCurrentUser();
+  await api.loginUser({email: user.email, password: "Long test password!"});
+  reject(new Error("offline"));
+  expect(await old).toEqual(user);
+});
+
+it("does not let a concurrent guest verification rejection undo a successful login", async () => {
+  const response = (status: number, data: unknown) => ({ok: status === 200, status, json: async () => data});
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response(401, {})).mockResolvedValueOnce(response(200, user)));
+  const api = await import("./auth-api");
+  await Promise.all([api.getCurrentUser(), api.loginUser({email: user.email, password: "Long test password!"})]);
+  expect((await import("./session-state")).currentSessionUser()).toEqual(user);
+});

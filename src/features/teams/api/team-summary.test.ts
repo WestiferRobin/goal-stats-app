@@ -1,3 +1,6 @@
+import { beforeEach as beforeAuthenticatedCase } from "vitest";
+import { observeSession } from "@/features/auth/api/session-state";
+beforeAuthenticatedCase(() => observeSession({user_id: 1, email: "fixture@example.test", created_at: "2026-12-07T00:00:00Z"}));
 import {afterEach,expect,it,vi} from "vitest";
 import {getTeamSummary} from "./team-summary";
 import {parseTeamSummary} from "@/lib/football";

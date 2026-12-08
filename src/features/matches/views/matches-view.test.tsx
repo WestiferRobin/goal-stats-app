@@ -1,3 +1,6 @@
+import { beforeEach as authenticateFixture } from "vitest";
+import { observeSession } from "@/features/auth/api/session-state";
+authenticateFixture(() => observeSession({user_id: 1, email: "fixture@example.test", created_at: "2026-12-07T00:00:00Z"}));
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -226,4 +229,26 @@ it('preserves the full draft and pending preview while history is visible',async
  fireEvent.click(screen.getByRole('tab',{name:'Build scenario'}));expect((screen.getByRole('spinbutton',{name:'China Total Shots'}) as HTMLInputElement).value).toBe('11');expect((screen.getByRole('spinbutton',{name:'Team 1 offense'}) as HTMLInputElement).value).toBe('70');
  fireEvent.click(screen.getByRole('tab',{name:'Historical results'}));expect((screen.getByRole('combobox',{name:'Competition edition'}) as HTMLSelectElement).value).toBe('1');
  expect(fetch.mock.calls.filter(([,o])=>o?.method)).toHaveLength(1);expect(fetch.mock.calls.length).toBe(reads+1);
+});
+
+it("waits for the catalog before allowing a restored scenario update", async () => {
+ const fetch = workflow(), original = fetch.getMockImplementation()!;
+ let release!: (response: Response) => void;
+ const delayed = new Promise<Response>(resolve => { release = resolve; });
+ fetch.mockImplementation((url, options = {}) => url.endsWith("/catalog/teams") ? delayed : original(url, options));
+ window.history.replaceState(null, "", "/matches?scenario_id=7");
+ render(<MatchesView/>);
+ await screen.findByText(/Editing scenario #7/);
+ const save = screen.getByRole("button", {name: "Save scenario changes"}) as HTMLButtonElement;
+ expect(save.disabled).toBe(true);
+ fireEvent.change(screen.getByRole("spinbutton", {name: "Minute"}), {target: {value: "75"}});
+ fireEvent.click(save);
+ expect(fetch.mock.calls.filter(([, options]) => options?.method)).toHaveLength(0);
+ release(Response.json(teams));
+ await waitFor(() => expect(save.disabled).toBe(false));
+ fireEvent.click(save);
+ await screen.findByText(/Scenario state updated/);
+ const writes = fetch.mock.calls.filter(([, options]) => options?.method);
+ expect(writes).toHaveLength(1);
+ expect(writes[0][1]).toMatchObject({method: "PATCH", body: '{"match_minute":75}'});
 });

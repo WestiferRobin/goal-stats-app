@@ -18,16 +18,17 @@ export default function AnalyticsView({
       currentPath="/analytics"
       variant="analysis"
       accountControls={accountControls}
-    >
-      <div className="data-workspace analytics-workspace">
-        <header className="data-heading">
+  heading={<header className="data-heading">
           <p className="information-eyebrow">Analytics workspace</p>
           <h1>Explore the shape of a match</h1>
           <p>
             Saved hypothetical revisions, tournament simulations and
             research diagnostics.
           </p>
-        </header>
+        </header>}
+    >
+      <div className="data-workspace analytics-workspace">
+
 
         <SectionNavigation
           label="Analytics workflows"

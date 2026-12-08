@@ -1,15 +1,16 @@
+import { footballRequest } from "@/features/auth/api/session-state";
 import { footballJson as json } from "@/lib/api/browser-json";
 import { parseTeams } from "@/lib/football";
 /** Normalized catalog reads shared by the football features; never legacy name-based routes. */
 import type { ReadOptions } from "@/lib/api/types";
 export function getTeams(options: ReadOptions = {}) {
-  return fetch("/api/football/catalog/teams", options);
+  return footballRequest("/api/football/catalog/teams", options);
 }
 export function getTeam(teamId: number, options: ReadOptions = {}) {
-  return fetch(`/api/football/catalog/teams/${teamId}`, options);
+  return footballRequest(`/api/football/catalog/teams/${teamId}`, options);
 }
 export function getTeamInsights(params: URLSearchParams, options: ReadOptions = {}) {
-  return fetch(`/api/football/catalog/matches/insights?${params}`, options);
+  return footballRequest(`/api/football/catalog/matches/insights?${params}`, options);
 }
 
 export async function loadTeams(signal: AbortSignal) {

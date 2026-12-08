@@ -17,3 +17,5 @@ Authentication follows the [Gold Team guide](https://github.com/WestiferRobin/go
 Original PDFs, presentation and ER diagram under `public/` are historical academic deliverables. The approved ten-image `assets/goal-stats-wireframes.zip` is a separately distributed visual reference, not runtime content. Retain the separate documentation evidence bundle and existing screenshots/logs with the academic handoff.
 
 Cross-repository links target the final `master` documentation paths and require publication of both repositories. Local files alone do not establish remote availability.
+
+Current guest/authenticated boundaries: [approved access policy and manual verification](access-policy.md).

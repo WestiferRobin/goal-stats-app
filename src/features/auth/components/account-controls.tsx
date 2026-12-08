@@ -1,57 +1,18 @@
 "use client";
 
-import { currentSessionUser, subscribeSession } from "../api/session-state";
+import { useSessionUser } from "../api/session-state";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
-  getCurrentUser,
   logoutUser,
-  type AuthUser,
 } from "@/features/auth/api/auth-api";
 
 export function AccountControls() {
   const router = useRouter();
-  const pathname = usePathname();
-
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const user = useSessionUser();
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => subscribeSession(() => setUser(currentSessionUser() ?? null)), []);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadUser() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const currentUser = await getCurrentUser();
-
-        if (active) {
-          setUser(currentUser);
-        }
-      } catch {
-        if (active) {
-          setUser(null);
-          setError("Unable to check account status.");
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadUser();
-
-    return () => {
-      active = false;
-    };
-  }, [pathname]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -59,7 +20,6 @@ export function AccountControls() {
 
     try {
       await logoutUser();
-      setUser(null);
       router.push("/");
       router.refresh();
     } catch {
@@ -67,14 +27,6 @@ export function AccountControls() {
     } finally {
       setLoggingOut(false);
     }
-  }
-
-  if (loading) {
-    return (
-      <span className="text-sm text-white/60" role="status">
-        Loading...
-      </span>
-    );
   }
 
   return (

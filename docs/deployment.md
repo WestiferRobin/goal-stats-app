@@ -73,7 +73,8 @@ Unrelated forwarding headers and browser cookies are never forwarded upstream.
 The backend `/api/v1` session path maps to frontend `/api`, preserving HttpOnly,
 SameSite and Secure attributes. Its old `/api/v1/auth` deletion maps separately to
 `/api/auth`, so it cannot erase the new session. Logout expires both paths.
-Public previews remain unauthenticated; saved-record authorization belongs to the
+Initial public previews remain unauthenticated; protected interactions require a session
+under the [approved access policy](access-policy.md). Operation and saved-record authorization belongs to the
 backend session owner, independently of the service token. Local full-stack certification passed on December 7, 2026. Hosted configuration
 and live verification remain required under a separately authorized release.
 

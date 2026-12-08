@@ -1,20 +1,19 @@
 "use client";
+import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { getCurrentUser } from "../api/auth-api";
-import { observeSession, sessionRevision, subscribeSession } from "../api/session-state";
+import { markSessionUnavailable, observeSession, sessionRevision, subscribeSession } from "../api/session-state";
 
-/** Revalidate before restoring browser state; discard feature controllers on account changes. */
+/** One verification owner; account transitions discard controllers without removing the public shell. */
 export function SessionBoundary({ children }: { children: ReactNode }) {
-  const privatePage = ["/matches", "/predictions", "/analytics"].includes(usePathname());
+  const pathname = usePathname();
+  const protectedView = ["/matches", "/teams", "/predictions", "/analytics"].includes(pathname);
   const revision = useSyncExternalStore(subscribeSession, sessionRevision, () => 0);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState(false);
   useEffect(() => {
-    let active = true;
-    const check = () => { void getCurrentUser().then(() => {
-      if (active) { setReady(true); setError(false); }
-    }).catch(() => { if (active) setError(true); }); };
+    const check = () => {
+      const started = sessionRevision();
+      void getCurrentUser().catch(() => { if (started === sessionRevision()) markSessionUnavailable(); });
+    };
     const storage = (event: StorageEvent) => { if (event.key === "goalstats-session-change") { observeSession(null); check(); } };
     const visibility = () => { if (document.visibilityState === "visible") check(); };
     check();
@@ -22,8 +21,7 @@ export function SessionBoundary({ children }: { children: ReactNode }) {
     window.addEventListener("storage", storage);
     document.addEventListener("visibilitychange", visibility);
     const timer = window.setInterval(check, 60_000);
-    return () => { active = false; clearInterval(timer); window.removeEventListener("focus", check); window.removeEventListener("storage", storage); document.removeEventListener("visibilitychange", visibility); };
+    return () => { clearInterval(timer); window.removeEventListener("focus", check); window.removeEventListener("storage", storage); document.removeEventListener("visibilitychange", visibility); };
   }, []);
-  if (!privatePage) return <Fragment>{children}</Fragment>;
-  return error ? <p role="alert">Unable to verify your account. <button onClick={() => window.location.reload()}>Reload to check again</button></p> : ready ? <Fragment key={revision}>{children}</Fragment> : <p role="status">Checking account...</p>;
+  return <Fragment key={protectedView ? revision : "public"}>{children}</Fragment>;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { currentSessionUser, sessionRevision } from "@/features/auth/api/session-state";
+import { isAuthenticated, sessionRevision } from "@/features/auth/api/session-state";
 import { createScenario, getScenario, getScenarios } from "@/features/matches/api/scenarios";
 import { generatePrediction, getPrediction, getPredictionHistory } from "@/features/predictions/api/predictions-api";
 import { isCatalogId, parsePredictionHistory, parsePreviewSession, parseSavedPrediction, parseScenario, parseScenarioInput, parseScenarios, previewPredictionView, previewStorageKey, routeId, savedPredictionView, type ScenarioRecord, type SavedPrediction as SnapshotRecord, type PredictionView as StoredPrediction } from "@/lib/football";
@@ -51,6 +51,7 @@ export function usePredictions() {
     const controller = new AbortController();
     async function initialize() {
       try {
+        if (!isAuthenticated()) return;
         const params = new URLSearchParams(window.location.search);
         const predictionId = routeId(params.get("prediction_id"));
         const requestedScenario = routeId(params.get("scenario_id"));
@@ -97,6 +98,7 @@ export function usePredictions() {
   React.useEffect(() => {
     const controller = new AbortController();
     async function discover() {
+      if (!isAuthenticated()) { setScenariosLoading(false); return; }
       setScenariosLoading(true); setScenariosError("");
       try {
         const response = await getScenarios(pageSize, scenarioOffset, { signal: controller.signal });
@@ -155,7 +157,7 @@ export function usePredictions() {
   function percentValue(value: number) { return `${Number(value).toFixed(1)}%`; }
 
   async function saveSnapshot() {
-    if (currentSessionUser() === null) { setError("Log in to save scenarios and predictions. Public previews remain available."); return; }
+    if (!isAuthenticated()) { setError("Log in to save scenarios and predictions. Public previews remain available."); return; }
     const accountRevision = sessionRevision();
     const stale = () => !mounted.current || accountRevision !== sessionRevision();
     if (savingRef.current || uncertain || (!result && !selectedScenario)) return;
@@ -234,7 +236,7 @@ export function usePredictions() {
   }
 
   return {
-    authenticated: currentSessionUser() !== null,
+    authenticated: isAuthenticated(),
     result,
     history,
     error,

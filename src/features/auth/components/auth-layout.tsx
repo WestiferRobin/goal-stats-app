@@ -1,3 +1,7 @@
+"use client";
+import Link from "next/link";
+import { useAccessState } from "../api/session-state";
+import { AccountControls } from "./account-controls";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { PageLayout } from "@/components/layout/page-layout";
@@ -11,10 +15,12 @@ export function AuthLayout({
   currentPath,
   children,
 }: AuthLayoutProps) {
+  const access = useAccessState();
   const isLogin = currentPath === "/login";
 
   return (
-    <PageLayout currentPath={currentPath} variant="home">
+    <PageLayout currentPath={currentPath} variant="home" accountControls={<AccountControls />}>
+      {access === "authenticated" && <Link href="/matches" className="goalstats-secondary inline-block rounded-lg px-4 py-3">Return to workspace</Link>}
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 py-10 lg:grid-cols-2">
 
         {/* Left side: Football imagery and introduction */}

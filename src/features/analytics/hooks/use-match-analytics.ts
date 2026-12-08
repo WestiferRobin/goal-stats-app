@@ -1,4 +1,5 @@
 "use client";
+import { isAuthenticated } from "@/features/auth/api/session-state";
 import { getPrediction, getPredictionHistory } from "@/features/predictions/api/predictions-api";
 import { parsePredictionHistory, parsePreviewSession, parseSavedPrediction, previewPredictionView, previewStorageKey, routeId, savedPredictionView, type SavedPrediction as SnapshotRecord, type PredictionView as StoredPrediction } from "@/lib/football";
 import React from "react";
@@ -28,6 +29,7 @@ export function useMatchAnalytics() {
     const controller = new AbortController();
     async function loadCurrent() {
       try {
+        if (!isAuthenticated()) return;
         const params = new URLSearchParams(window.location.search);
         const predictionId = routeId(params.get("prediction_id"));
         const requestedScenario = routeId(params.get("scenario_id"));

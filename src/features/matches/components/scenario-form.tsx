@@ -311,7 +311,7 @@ export function ScenarioForm({
       )}
 
       <div className="builder-actions"><p>Previewing does not save records.</p>
-        {savedScenario && <Button type="button" disabled={loading || patchUncertain} onClick={() => void updateScenario()} className="rounded-xl border border-white/20 bg-black/50 px-6 py-3 font-semibold text-white transition hover:bg-white/10 disabled:opacity-50">Save scenario changes</Button>}
+        {savedScenario && <Button type="button" disabled={loading || patchUncertain || catalogLoading || !!catalogError || teams.length < 2} onClick={() => void updateScenario()} className="rounded-xl border border-white/20 bg-black/50 px-6 py-3 font-semibold text-white transition hover:bg-white/10 disabled:opacity-50">Save scenario changes</Button>}
         <Button
           type="submit"
           disabled={loading || catalogLoading || !!catalogError || teams.length < 2}

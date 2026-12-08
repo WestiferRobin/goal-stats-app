@@ -1,3 +1,4 @@
+import { footballRequest } from "@/features/auth/api/session-state";
 import { privateRequest } from "@/features/auth/api/session-state";
 import type { ReadOptions } from "@/lib/api/types";
 import type { PreviewInput } from "@/lib/football";
@@ -13,5 +14,5 @@ export function generatePrediction(id: number) {
   return privateRequest(`/api/football/scenarios/${id}/predictions`, { method: "POST", headers: { "X-GoalStats-CSRF": "1" } });
 }
 export function previewPrediction(input: PreviewInput, signal: AbortSignal) {
-  return fetch("/api/football/predictions/preview", { method: "POST", headers: { "Content-Type": "application/json", "X-GoalStats-CSRF": "1" }, body: JSON.stringify(input), signal });
+  return footballRequest("/api/football/predictions/preview", { method: "POST", headers: { "Content-Type": "application/json", "X-GoalStats-CSRF": "1" }, body: JSON.stringify(input), signal });
 }

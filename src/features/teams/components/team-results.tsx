@@ -5,6 +5,7 @@ import { Feedback } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import type { TeamsViewController } from "../hooks/use-teams";
 import { AdvantageCard, ComparisonRow, HistoryCard, MatchList, TeamCard } from "./team-comparison";
+import { useSessionUser } from "@/features/auth/api/session-state";
 import TeamSummaryCard from "./team-summary";
 
 type Props = Pick<TeamsViewController, "insights" | "insightsLoading" | "insightsError" | "pageSize" | "historyOffset" | "setHistoryOffset" | "insightsRefresh" | "setInsightsRefresh" | "resetInsights" | "team1" | "team2" | "displayValue">;
@@ -21,7 +22,17 @@ export function TeamResults({
   team2,
   displayValue,
 }: Props) {
+  const user = useSessionUser();
   if (!team1 || !team2) return null;
+  if (!user) return <SectionNavigation label="Teams sections" sections={[
+    {id: "comparison", label: "Comparison", content: <FeatureWorkspace label="Team comparison"><div className="team-comparison-workspace">
+      <WorkspacePanel label={`${team1.name} preview`}><h2>{team1.name}</h2><p>Historical World Cup team</p></WorkspacePanel>
+      <WorkspacePanel label="Team comparison preview"><h2>Team Comparison</h2><p>Detailed ratings and comparisons appear here after authentication.</p></WorkspacePanel>
+      <WorkspacePanel label={`${team2.name} preview`}><h2>{team2.name}</h2><p>Historical World Cup team</p></WorkspacePanel>
+    </div></FeatureWorkspace>},
+    {id: "profiles", label: "Profiles & provenance", content: <WorkspacePanel label="Profiles preview"><h2>Profiles &amp; provenance</h2><p>No protected details loaded.</p></WorkspacePanel>},
+    {id: "history", label: "Head-to-head & history", content: <WorkspacePanel label="History preview"><h2>Head-to-head &amp; history</h2><p>No protected history loaded.</p></WorkspacePanel>},
+  ]}/>;
   const profile=(team: typeof team1)=><WorkspacePanel label={`${team.name} comparison profile`}><h2>{team.name}</h2><p className="compact-ranking">FIFA rank {team.fifa_rank == null ? "Unavailable" : `#${team.fifa_rank}`}</p><p>{displayValue(team.fifa_points)} points</p><TeamSummaryCard key={team.team_id} team={team}/></WorkspacePanel>;
   return <SectionNavigation label="Teams sections" sections={[
    {id:"comparison",label:"Comparison",content:<FeatureWorkspace label="Team comparison"><div className="team-comparison-workspace">{profile(team1)}<div className="rating-comparison"><section className="analysis-panel mt-8 rounded-2xl border border-white/10 p-6">

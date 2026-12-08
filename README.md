@@ -116,5 +116,7 @@ for the implemented 13-table schema. The wireframe ZIP is distributed separately
 
 All ten views are implemented. `/demo` is a separate static historical reference.
 Authentication and private-record enforcement are integrated. Saved scenarios and
-predictions require their owner’s session; public exploration and previews remain available. Research outputs retain their evidence limitations and are not
+predictions require their owner’s session. Initial previews remain public; feature
+selections, filters, details and calculations require login. See the
+[approved guest access matrix](docs/access-policy.md). Research outputs retain their evidence limitations and are not
 proof of prospective prediction accuracy. See [remaining work](docs/TODO.md).

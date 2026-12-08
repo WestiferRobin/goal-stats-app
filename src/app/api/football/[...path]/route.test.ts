@@ -280,3 +280,17 @@ function browserRequest(url: string, options: RequestInit = {}) {
  }
  return new Request(url, {...options, headers});
 }
+
+it.each(["catalog/teams/1/summary", "catalog/matches?offset=50", "catalog/matches/insights?team1_id=1&team2_id=2"])("forwards only the session cookie for protected reads: %s", async path => {
+ configure();
+ vi.mocked(request).mockResolvedValue({data: {}, status: 200, mediaType: "application/json", location: null});
+ const response = await GET(browserRequest("http://localhost/api/football/" + path, {headers: {Cookie: "unrelated=private; goalstats_session=valid-session-token"}}), context(path.split("?")[0]));
+ expect(response.status).toBe(200);
+ expect(request).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({headers: expect.objectContaining({Cookie: "goalstats_session=valid-session-token"})}));
+});
+it("does not forward session cookies for public catalog previews", async () => {
+ configure();
+ vi.mocked(request).mockResolvedValue({data: [], status: 200, mediaType: "application/json", location: null});
+ await GET(browserRequest("http://localhost/api/football/catalog/teams", {headers: {Cookie: "goalstats_session=valid-session-token"}}), context("catalog/teams"));
+ expect(vi.mocked(request).mock.calls[0][1]?.headers).not.toHaveProperty("Cookie");
+});

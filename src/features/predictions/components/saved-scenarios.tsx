@@ -10,7 +10,6 @@ export function SavedScenarios({ authenticated, scenarios, scenarioOffset, setSc
   return (<section aria-label="Saved scenarios" className="analysis-panel mt-8 rounded-2xl border border-white/10 p-6">
     <h2 className="text-2xl font-semibold">Saved Scenarios</h2>
     <p className="mt-2 text-sm text-zinc-400">Browse persisted hypothetical scenarios. Preview state is temporary; saved records can be reopened in a new browser session.</p>
-    {!authenticated && <p className="mt-3"><Link href="/login">Log in to view your saved records</Link></p>}
     <Button type="button" className="mt-3 underline" disabled={!authenticated || scenariosLoading} onClick={() => setScenarioRefresh(value => value + 1)}>Reload scenarios</Button>
     {scenariosLoading && <Feedback role="status">Loading saved scenarios...</Feedback>}
     {scenariosError && <Feedback role="alert" className="mt-3 text-red-200">{scenariosError}</Feedback>}

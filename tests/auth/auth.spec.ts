@@ -69,21 +69,22 @@ test("guest register login refresh logout and password controls at mobile widths
   await expect(page.getByText("ui@example.test", {exact: true})).toBeVisible();
   await page.evaluate(() => {sessionStorage.setItem("goalstats-pending-save", '{"kind":"create"}'); sessionStorage.setItem("goalstats-current-prediction", "private");});
   await page.getByRole("button", {name: "Log out"}).click();
-  await expect(page.getByRole("link", {name: "Log in", exact: true})).toBeVisible();
+  await expect(page.locator("header.application-header").getByRole("link", {name: "Log in", exact: true})).toBeVisible();
   expect(await page.evaluate(() => [sessionStorage.getItem("goalstats-pending-save"), sessionStorage.getItem("goalstats-current-prediction")])).toEqual([null, null]);
   expect((await page.request.get("/api/auth/me")).status()).toBe(401);
 });
 
-test("real gateways isolate users, reject ownerless records and keep public previews", async ({playwright}) => {
+test("real gateways isolate users, reject ownerless records and protect calculations", async ({playwright}) => {
   const options = {baseURL: process.env.APP_TEST_BASE_URL};
   const a = await playwright.request.newContext(options), b = await playwright.request.newContext(options), guest = await playwright.request.newContext(options);
   try {
     const input = {...fixture.input}; delete input.title; delete input.match_id;
     const preview = {...input, extra_minute: 0, status: ""};
-    expect((await guest.post("/api/football/predictions/preview", {headers, data: preview})).status()).toBe(200);
+    expect((await guest.post("/api/football/predictions/preview", {headers, data: preview})).status()).toBe(401);
     expect((await guest.get("/api/football/scenarios")).status()).toBe(401);
     expect((await guest.post("/api/football/scenarios", {headers, data: fixture.input})).status()).toBe(401);
     await account(a, "owner-a@example.test"); await account(b, "owner-b@example.test");
+    expect((await a.post("/api/football/predictions/preview", {headers, data: preview})).status()).toBe(200);
     const created = await a.post("/api/football/scenarios", {headers, data: fixture.input}); expect(created.status()).toBe(201);
     const scenario = await created.json();
     const saved = await a.post(`/api/football/scenarios/${scenario.scenario_id}/predictions`, {headers}); expect(saved.status()).toBe(201);
@@ -118,9 +119,9 @@ test("expiration clears private browser state and never replays pending writes",
   let writes = 0;
   page.on("request", request => { if (["POST", "PATCH"].includes(request.method()) && request.url().includes("/api/football/")) writes++; });
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await expect(page.getByRole("link", {name: "Log in", exact: true})).toBeVisible();
+  await expect(page.locator("header.application-header").getByRole("link", {name: "Log in", exact: true})).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("goalstats-pending-save"))).toBeNull();
-  await expect(page.getByText("Log in to access saved scenarios and predictions.", {exact: true})).toBeVisible();
+  await expect(page.getByText("Preview only. Log in to use this workspace.", {exact: true})).toBeVisible();
   expect(writes).toBe(0);
 });
 
@@ -140,6 +141,8 @@ test("another tab account change clears the previous account's pending state", a
   expect((await other.request.post("/api/auth/register", {headers, data: {email: "switch-b@example.test", password}})).status()).toBe(201);
   await uiLogin(other, "switch-b@example.test");
   await expect(page.getByText("switch-b@example.test", {exact: true})).toBeVisible();
+  expect(await page.locator("body").textContent()).not.toContain("Private User A scenario");
+  await page.bringToFront();
   await expect(page.getByRole("heading", {name: "No Prediction Loaded"})).toBeVisible();
   await expect(page.getByText("The requested football record was not found.", {exact: true})).toBeVisible();
   expect(await page.locator("body").textContent()).not.toContain("Private User A scenario");

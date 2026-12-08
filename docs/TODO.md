@@ -74,3 +74,23 @@ Authentication integration and final local application certification are complet
 - Expanded real authentication tests to unconfigured Next, both hostnames and the native launcher; added isolated production-mode Docker/HTTPS/PostgreSQL coverage. Prior runner origin injection had hidden this failure.
 - Manual and automated evidence: sibling `goalstats-registration-fix-2026-12-07/`. Hosted release/submission blockers remain unchanged.
 - Verification passed: 551 unit/component tests, 53 lifecycle checks, two Compose checks, lint/typecheck, native and Docker production builds, five existing real-auth cases plus 36 default browser cases, 54 normalized integration cases, and seven explicit account workflows with 35 negative browser checks across the running local app, unconfigured Next, native launcher and production HTTPS runtime.
+
+## Approved guest policy — December 7, 2026
+
+- [x] Compare prior public-interaction requirements and record the approved stricter [access policy](access-policy.md).
+- [x] Protect selections, filters, details, calculations and saved workflows across four preview views; preserve the other six views.
+- [x] Enforce sessions independently in Flask and forward credentials through the existing gateway.
+- [x] Reset Teams alongside other feature state on logout, expiry and account changes.
+- [x] Complete focused backend and real-browser regression evidence: 344 backend integration tests, 573 frontend unit tests, 7 real account/policy cases, 54 normalized feature cases, 36 default regressions, and both launcher/origin checks passed. Lint, formatting, type checks and production build passed.
+
+- [x] Correct saved-scenario Save readiness: wait for the team catalog before validation/PATCH; deterministic delayed-catalog regression preserves the no-replay guarantees.
+
+## Approved workspace corrections C01–C06 — December 7, 2026
+
+- [x] C01: Enclose the complete functional workspace in native inert semantics and retain native disabled form behavior; keep account actions outside.
+- [x] C02: Preserve public shell and headings during verification/unavailability; restore private state only after authentication.
+- [x] C03: Reuse AccountControls and signed-in return navigation in AuthLayout without changing teammate form implementations.
+- [x] C04: Share compact token-based prompts and whole-workspace dimming; retain Teams’ safe tabbed preview and remove duplicate guest notices.
+- [x] C05: Reuse one explicit four-state session store, revision-scoped request deduplication, stale-response protection and account-scoped recovery.
+- [x] C06: Closed after three unchanged isolated small-mobile repetitions, then 54/54 complete normalized workflows and 36/36 default regressions. Quiet-run prediction reads took 33–54 ms in the browser and 3–14 ms in Flask; no application SQL exceeded 10 ms. Resource contention is the best-supported explanation for the previous delay; no application, assertion, security, numerical or timeout changes were needed. L05, T11 and VIEW04 are PASS; evidence and the prior failure remain in sibling `goalstats-workspace-access-corrections-2026-12-07/report.html`.
+- Manual/visual acceptance remains with Wesley. No commits, pushes, merges or deployments are authorized by these checks.

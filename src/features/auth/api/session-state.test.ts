@@ -49,3 +49,26 @@ it("preserves a public guest preview through login but clears it on logout", asy
   state.observeSession(null);
   expect(sessionStorage.getItem("goalstats-current-prediction")).toBeNull();
 });
+
+it("fails closed while verifying or unavailable and preserves same-account uncertain recovery", async () => {
+  const state = await import("./session-state");
+  const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+  expect(state.currentAccessState()).toBe("verifying");
+  expect((await state.privateRequest("/api/football/scenarios")).status).toBe(401);
+  state.observeSession(user(1));
+  sessionStorage.setItem("goalstats-current-prediction", "private");
+  sessionStorage.setItem("goalstats-pending-save", '{"kind":"create"}');
+  const revision = state.sessionRevision();
+  state.markSessionUnavailable();
+  expect(state.sessionRevision()).toBeGreaterThan(revision);
+  expect(state.currentAccessState()).toBe("unavailable");
+  expect(state.currentSessionUser()).toBeUndefined();
+  expect(sessionStorage.getItem("goalstats-current-prediction")).toBeNull();
+  expect((await state.privateRequest("/api/football/scenarios")).status).toBe(401);
+  state.markSessionVerifying();
+  expect(state.currentAccessState()).toBe("verifying");
+  state.observeSession(user(1));
+  expect(state.currentAccessState()).toBe("authenticated");
+  expect(sessionStorage.getItem("goalstats-pending-save")).not.toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});

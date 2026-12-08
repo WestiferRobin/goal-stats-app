@@ -34,6 +34,7 @@ export type AuthUser = {
             : undefined,
       });
     } catch {
+      if (path === "me" && started !== sessionRevision()) return (currentSessionUser() ?? null) as T;
       throw new Error(
         "Authentication service is unavailable. Please try again."
       );
@@ -87,10 +88,12 @@ export type AuthUser = {
     );
   }
 
-  export async function getCurrentUser(): Promise<AuthUser | null> {
+  async function verifyCurrentUser(): Promise<AuthUser | null> {
+    const started = sessionRevision();
     try {
       return await authRequest<AuthUser>("me", "GET");
     } catch (error) {
+      if (started !== sessionRevision()) return currentSessionUser() ?? null;
       if (error instanceof AuthApiError && error.status === 401) {
         observeSession(null);
         return null;
@@ -98,6 +101,17 @@ export type AuthUser = {
 
       throw error;
     }
+  }
+
+  let verification: { revision: number; promise: Promise<AuthUser | null> } | undefined;
+  export function getCurrentUser(): Promise<AuthUser | null> {
+    const revision = sessionRevision();
+    if (verification?.revision === revision) return verification.promise;
+    const promise = verifyCurrentUser().finally(() => {
+      if (verification?.promise === promise) verification = undefined;
+    });
+    verification = { revision, promise };
+    return promise;
   }
 
   export function logoutUser() {

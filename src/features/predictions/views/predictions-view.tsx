@@ -60,12 +60,7 @@ export default function PredictionsView({
   currentPath="/predictions"
   variant="prediction-empty"
   accountControls={accountControls}
->
-
-        {discovery}{recovery}
-
-        <section className="analysis-panel mt-8 rounded-3xl border border-white/10 p-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-pink-400">
+  heading={<header className="data-heading">          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-pink-400">
             Prediction Analysis
           </p>
 
@@ -79,6 +74,12 @@ export default function PredictionsView({
               : "Create a match scenario first, then Goal Stats will show the full prediction analysis here."}
           </p>
 
+</header>}
+>
+
+        {discovery}{recovery}
+
+        <section className="analysis-panel mt-8 rounded-3xl border border-white/10 p-8">
           {initialLoading && <Feedback>Loading prediction...</Feedback>}
           {error && (
             <Feedback role="alert" className="mt-5 rounded-xl border border-red-400/30 bg-red-500/20 p-4 text-red-200">
@@ -114,6 +115,7 @@ export default function PredictionsView({
   currentPath="/predictions"
   variant="analysis"
   accountControls={accountControls}
+  heading={<header className="data-heading"><p className="information-eyebrow">Prediction workspace</p><h1>{prediction.team1} <span>vs</span> {prediction.team2}</h1><p>{result.saved?`Saved prediction #${result.saved.prediction_id} · ${formatSavedDate(result.saved.generated_at)}`:`Unsaved hypothetical preview · ${prediction.model}`} · {scenarioId?`Scenario #${scenarioId} · `:""}<span>Minute {scenario.minute}{scenario.extra_minute?`+${scenario.extra_minute}`:""}{scenario.status?` · ${scenario.status}`:""}</span> · Current score {scenario.team1_stats.goals}–{scenario.team2_stats.goals}</p></header>}
 >
 
       {recovery}

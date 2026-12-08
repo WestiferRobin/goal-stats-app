@@ -89,7 +89,8 @@ Existing project information, architecture image and all Phase 1 resource links 
 
 Both record-ID query parameters together remain invalid in Predictions/Analytics.
 Monte Carlo and backtesting remain sections, not new routes or unmounting tabs.
-Login and Register are account routes; saved-record controls require a session.
+Login and Register are account routes. All four feature views retain public previews,
+but their controls require a session under the [approved policy](access-policy.md).
 No additional detail routes or menus with unsupported actions were introduced. All existing navigation links retain their URLs.
 
 ## Shared interface
@@ -178,9 +179,12 @@ server-only service credential is never a browser user identity.
 ## Authentication boundary
 
 `src/features/auth` owns login, registration, account controls and browser session
-observation. `SessionBoundary` verifies the session before restoring private feature
+observation. The authoritative session store has verifying, guest, authenticated and
+unavailable states; only authenticated permits protected requests. AccountControls
+and FeatureAccess subscribe to that store. `SessionBoundary` verifies the session before restoring private feature
 state, rechecks on focus/visibility and periodically, and remounts private controllers
-on account changes. Cross-tab notifications carry no credentials. Logout, expiration
+on account changes without remounting public account forms. Concurrent verification
+requests are deduplicated per revision. Cross-tab notifications carry no credentials. Logout, expiration
 and account switches discard private browser state and reject stale responses;
 a public guest preview may survive first login. A service outage does not erase an
 uncertain-write marker or automatically retry mutations.
@@ -189,10 +193,15 @@ The optional `PageLayout.accountControls` slot composes verified account control
 without moving football workflow ownership. `/api/auth` and `/api/football` retain
 explicit route allowlists, destination validation and sanitized errors. Shared gateway
 security validates Origin, CSRF and forwarding assertions, forwards only the session
-cookie to auth/private routes, and maps backend cookie paths without letting the
+cookie to auth/protected routes, and maps backend cookie paths without letting the
 legacy-cookie deletion erase the new session. `SERVICE_API_TOKEN` remains server-only.
 
-Flask enforces saved-record ownership from PostgreSQL sessions. The service token
+Flask enforces feature interaction authentication and saved-record ownership from
+PostgreSQL sessions. PageLayout keeps its public heading outside the shared
+FeatureAccess prompt and inert, dimmed workspace (with disabled native form controls)
+for Matches, Teams, Predictions and Analytics; Teams avoids detailed fetches
+until authenticated. The gateway/browser share route classification while Flask
+independently checks its own endpoints. The service token
 never grants a user identity. Other users’ and ownerless records return 404; missing
 sessions return 401; denied request-security checks return 403. Browser visibility
 controls complement these backend checks rather than replacing them.

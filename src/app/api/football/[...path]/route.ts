@@ -1,3 +1,4 @@
+import { requiresFootballSession } from "@/lib/api/access-policy";
 import { sessionCookie, trustedMutation } from "@/lib/api/gateway-security";
 import { isIP } from "node:net";
 import { request as backendRequest } from "@/lib/api/client";
@@ -62,7 +63,7 @@ async function forward(request: Request, context: { params: Promise<{ path: stri
     }
     upstreamHeaders.Authorization = `Bearer ${token}`;
   }
-  const privateRecord = path === "scenarios" || path.startsWith("scenarios/") || /^predictions\/\d+$/.test(path);
+  const privateRecord = requiresFootballSession(path, new URL(request.url).searchParams);
   const cookie = privateRecord ? sessionCookie(request) : undefined;
   if (cookie) upstreamHeaders.Cookie = cookie;
   let body: unknown;
@@ -107,7 +108,7 @@ async function forward(request: Request, context: { params: Promise<{ path: stri
         const detail = "Shots on target cannot exceed total shots.";
         return problem(400, detail, {reason:"shots_on_target_exceeds_total", field_errors:Object.fromEntries(fields.map(field=>[field,detail]))});
       }
-      if (status === 401) return problem(401, "Log in to access saved scenarios and predictions.");
+      if (status === 401) return problem(401, "Log in to use this feature.");
       if (status === 403) return problem(403, "Football service does not permit this request.");
       if (status === 429) return problem(429, "Too many requests. Wait before trying again; check saved history before repeating a save.");
       if (status === 400) return problem(400, "Check the selected IDs and input values.");

@@ -138,3 +138,10 @@ html { scroll-padding-top: calc(var(--application-header-height, 82px) + 12px); 
 .auth-password-reveal { position:absolute; right:4px; top:50%; transform:translateY(-50%); min-width:64px; min-height:44px; }
 [data-page="login"] form .goalstats-button,
 [data-page="register"] form .goalstats-button { width:100%; min-height:48px; padding:12px 16px; }
+
+/* The lock covers the complete workspace, never the public shell or heading. */
+.workspace-preview-locked { opacity: .45; user-select: none; }
+.workspace-access-prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem .85rem; margin-bottom: 1rem; border: 1px solid var(--border, #334155); border-radius: .75rem; background: #101c2d; font-size: .875rem; }
+.workspace-access-prompt p { margin: 0; }
+.workspace-access-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.workspace-access-actions .goalstats-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .85rem; border-radius: .65rem; font-weight: 600; }
