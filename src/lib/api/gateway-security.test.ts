@@ -71,3 +71,43 @@ it("does not add loopback aliases to a configured public development origin", ()
   vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("VERCEL", ""); vi.stubEnv("GOALSTATS_APP_ORIGIN", "https://app.example.test");
   expect(trustedMutation(localMutation())).toBe(false);
 });
+
+const productionOrigin = "https://goal-stats-app.vercel.app";
+function vercelMutation(overrides: Record<string, string> = {}) {
+  return new Request("http://internal/api/auth/register", {method: "POST", headers: {
+    origin: productionOrigin, host: "goal-stats-app.vercel.app", "X-GoalStats-CSRF": "1",
+    "sec-fetch-site": "same-origin", "x-forwarded-host": "goal-stats-app.vercel.app",
+    "x-forwarded-proto": "https",
+    forwarded: "for=192.0.2.1;host=goal-stats-app.vercel.app;proto=https;sig=opaque+/==;exp=1796690000",
+    ...overrides,
+  }});
+}
+function configureVercel() {
+  vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("VERCEL", "1");
+  vi.stubEnv("GOALSTATS_APP_ORIGIN", productionOrigin);
+}
+it("accepts Vercel's single matching Forwarded hop against the explicit production origin", () => {
+  configureVercel();
+  expect(trustedMutation(vercelMutation())).toBe(true);
+  expect(trustedMutation(vercelMutation({forwarded: 'for="[2001:db8::1]";Host="goal-stats-app.vercel.app";Proto="https"'}))).toBe(true);
+});
+it.each([
+  {origin: "https://evil.test"}, {"X-GoalStats-CSRF": ""}, {"sec-fetch-site": "cross-site"},
+  {host: "evil.test"}, {"x-forwarded-host": "evil.test"}, {"x-forwarded-proto": "http"},
+  {forwarded: "host=evil.test;proto=https"}, {forwarded: "host=goal-stats-app.vercel.app;proto=http"},
+  {forwarded: "host=goal-stats-app.vercel.app"}, {forwarded: "proto=https"}, {forwarded: ""},
+  {forwarded: "host=goal-stats-app.vercel.app;proto=https,host=evil.test;proto=https"},
+  {forwarded: "host=goal-stats-app.vercel.app;proto=https;Host=evil.test"},
+  {forwarded: "host=goal-stats-app.vercel.app;proto=https;proto=https"},
+  {forwarded: "host=goal-stats-app.vercel.app;proto=https;broken"},
+  {forwarded: 'host="goal-stats-app.vercel.app;proto=https'},
+  {forwarded: 'host="goal-stats-app.vercel.app\\";proto=https'},
+] as Record<string, string>[])("retains CSRF/origin and rejects conflicting or ambiguous Vercel forwarding %j", headers => {
+  configureVercel(); expect(trustedMutation(vercelMutation(headers))).toBe(false);
+});
+it("requires explicit Vercel configuration before accepting Forwarded", () => {
+  configureVercel(); vi.stubEnv("GOALSTATS_APP_ORIGIN", undefined);
+  expect(trustedMutation(vercelMutation())).toBe(false);
+  vi.stubEnv("GOALSTATS_APP_ORIGIN", productionOrigin); vi.stubEnv("VERCEL", "");
+  expect(trustedMutation(vercelMutation())).toBe(false);
+});

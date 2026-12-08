@@ -16,7 +16,7 @@ Configure these server-only values in the approved Vercel environment scope:
 ```dotenv
 FOOTBALL_API_BASE_URL=https://goal-stats-service.onrender.com
 SERVICE_API_TOKEN=<private matching Render credential>
-GOALSTATS_APP_ORIGIN=https://<approved-production-domain>
+GOALSTATS_APP_ORIGIN=https://goal-stats-app.vercel.app
 ```
 
 The browser calls `/api/football/*`; the route handler reads the origin at request
@@ -66,8 +66,14 @@ In production, the default trusted origin is the Next request URL origin. When a
 presents an internal URL to Next, set server environment `GOALSTATS_APP_ORIGIN`
 to the exact public origin, such as `https://goalstats.example.com` (no trailing
 slash or path). `X-Forwarded-Host` and `X-Forwarded-Proto`, when present, must each
-match it exactly; comma-separated values and RFC `Forwarded` are rejected. Configure
-the edge to replace these headers rather than accepting browser-supplied values.
+match it exactly; comma-separated values are rejected. Vercel adds RFC `Forwarded`
+to requests. With `VERCEL=1` and an explicit HTTPS `GOALSTATS_APP_ORIGIN`, the gateway
+accepts one well-formed hop only when its host and protocol, `Host`,
+`X-Forwarded-Host`, and `X-Forwarded-Proto` all agree with the configured origin.
+Duplicate parameters, multiple hops, missing host/protocol and conflicting assertions
+are rejected. Extension fields are opaque metadata, never a source of trust.
+Other runtimes continue to reject RFC `Forwarded`. Configure
+the edge to replace forwarding headers rather than accepting browser-supplied values.
 Unrelated forwarding headers and browser cookies are never forwarded upstream.
 
 The backend `/api/v1` session path maps to frontend `/api`, preserving HttpOnly,

@@ -159,28 +159,7 @@ async function forward(
   let body: unknown;
 
   if (request.method === "POST") {
-    if (!trustedMutation(request)) {
-      const response = problem(403, "Cross-origin or unverified requests are not allowed.");
-      // Temporary incident diagnostic: booleans only, no request or secret values.
-      if (path === "register" && process.env.VERCEL === "1") {
-        try {
-          const configured = process.env.GOALSTATS_APP_ORIGIN;
-          const expected = new URL(configured ?? request.url);
-          response.headers.set("X-GoalStats-Origin-Check", JSON.stringify({
-            configured: Boolean(configured),
-            valid: !configured || (expected.origin === configured && /^https?:$/.test(expected.protocol)),
-            origin: request.headers.get("origin") === expected.origin,
-            csrf: request.headers.get("X-GoalStats-CSRF") === "1",
-            crossSite: request.headers.get("sec-fetch-site") === "cross-site",
-            forwarded: request.headers.has("forwarded"),
-            host: request.headers.get("host") === expected.host,
-            forwardedHost: !request.headers.has("x-forwarded-host") || request.headers.get("x-forwarded-host") === expected.host,
-            forwardedProto: !request.headers.has("x-forwarded-proto") || request.headers.get("x-forwarded-proto") === expected.protocol.slice(0, -1),
-          }));
-        } catch { response.headers.set("X-GoalStats-Origin-Check", "invalid-origin"); }
-      }
-      return response;
-    }
+    if (!trustedMutation(request)) return problem(403, "Cross-origin or unverified requests are not allowed.");
     upstreamHeaders["X-GoalStats-CSRF"] = "1";
 
     const raw = await request.text();

@@ -25,3 +25,21 @@ it("keeps public catalog reads free of session cookies", async () => {
   await GET(new Request("http://localhost/api/football/catalog/teams", {headers: {cookie: "goalstats_session=verified-token"}}), context("catalog/teams"));
   expect(request).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({headers: {}}));
 });
+it.each([[authPost, "auth", "register"], [POST, "football", "scenarios"]] as const)("accepts matching Vercel forwarding without relaying proxy metadata %#", async (handler, gateway, path) => {
+  const origin = "https://goal-stats-app.vercel.app";
+  vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("VERCEL", "1");
+  vi.stubEnv("GOALSTATS_APP_ORIGIN", origin);
+  vi.stubEnv("FOOTBALL_API_BASE_URL", "https://goal-stats-service.onrender.com");
+  const token = "test-only-service-credential-32-characters";
+  vi.stubEnv("SERVICE_API_TOKEN", token);
+  const response = await handler(new Request(`http://internal/api/${gateway}/${path}`, {method: "POST", headers: {
+    origin, host: "goal-stats-app.vercel.app", "Content-Type": "application/json", "X-GoalStats-CSRF": "1",
+    "x-forwarded-host": "goal-stats-app.vercel.app", "x-forwarded-proto": "https",
+    forwarded: "for=192.0.2.1;host=goal-stats-app.vercel.app;proto=https;sig=opaque==;exp=1796690000",
+    Authorization: "Bearer untrusted-browser-credential",
+  }, body: "{}"}), context(path));
+  expect(response.status).toBe(200);
+  expect(request).toHaveBeenCalledExactlyOnceWith(`https://goal-stats-service.onrender.com/api/v1/${gateway === "auth" ? "auth/" : ""}${path}`, expect.objectContaining({
+    headers: {Authorization: `Bearer ${token}`, "X-GoalStats-CSRF": "1"}, body: {},
+  }));
+});
