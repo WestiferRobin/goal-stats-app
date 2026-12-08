@@ -1,0 +1,61 @@
+{
+  "phase2": [
+    {
+      "title": "Final Presentation",
+      "source": "https://docs.google.com/presentation/d/19n0PQQa9J21itaVqdKJuLnAn_gQ2pXFU4jaZHxHC3Gk/edit?usp=drivesdk",
+      "pdf": "/deliverables/phase-2/final-presentation.pdf"
+    },
+    {
+      "title": "About",
+      "source": "https://docs.google.com/document/d/1GUiphwzOewzmWBNn_mAjfMlJyAeVuy88ZxgE888fzRs/edit?usp=drivesdk",
+      "pdf": "/deliverables/phase-2/about.pdf"
+    },
+    {
+      "title": "Blog",
+      "source": "https://docs.google.com/document/d/1L6oW9RrhG1G3-VBp7-pjKW5-RaQ-S-tOtUd2JiEkV7A/edit?usp=drivesdk",
+      "pdf": "/deliverables/phase-2/blog.pdf"
+    },
+    {
+      "title": "Product Overview & Instructions",
+      "source": "https://docs.google.com/document/d/1822TDmsgCyf4E0KyqgJauM2z0cEy1RXpMCeHOoCJ_as/edit?usp=drivesdk",
+      "pdf": "/deliverables/phase-2/product-overview-instructions.pdf"
+    },
+    {
+      "title": "Source Code & Executable",
+      "source": "https://docs.google.com/document/d/1qR6mSK9pQ504mq4TByL2pEUh454NLQKEfpVQA7DwzYc/edit?usp=drivesdk",
+      "pdf": "/deliverables/phase-2/source-code-executable.pdf"
+    },
+    {
+      "title": "Database Product Document",
+      "source": "https://docs.google.com/document/d/14pgPBucNS4V5_Uf3OWRy_B2VEpvA2QHaUqCfQfWPzQ8/edit?usp=drivesdk",
+      "pdf": "/deliverables/phase-2/database-product-document.pdf"
+    }
+  ],
+  "phase1": {
+    "submissionFolder": "https://drive.google.com/drive/folders/1kzG83oXoMv00QTH3hnLtts5sLZTkhQO-",
+    "presentationSourceId": "1crndnCxOkmjiwKiKMWwZ4j88cMdZfW9I",
+    "presentationConversion": "PDF exported from a Google Slides conversion of the submitted PPTX; original PPTX retained unchanged.",
+    "overviewSourceId": "14XPLFDEzJRbBQLgoKYTmjt94o-xJSo8L",
+    "sourceCodeSourceId": "1-srgY2mlSTTtZUyc2F8M4QI8GWN7Afi6",
+    "databaseSourceId": "19mAyXeNOrfuunrLwRGg0akNZX-39tJ_B",
+    "aboutSourceId": "10rsse0dj1BYuzXpfjLp_UNs9ImoFQkHrgOMAjJwbkvg",
+    "blogSourceId": "1eTzN53Z5Zcg09qUEGhVdxXs5WH8Lg1zzEWOpEBulpOM",
+    "history": "Submitted PDFs preserved byte-for-byte; About and Blog exported from unchanged historical Phase 1 documents.",
+    "presentationConversionId": "181JeMgeTuCcX6xAcZZiU7iDuBhemCtjrm5Ktgvd_hBE"
+  },
+  "releaseDate": "2026-12-07",
+  "pdfSha256": {
+    "deliverables/about.pdf": "a8d97f3f029ac9c6bff521d44a7ed1d080e1cfd96a4c30e66eff2d2862e04782",
+    "deliverables/blog.pdf": "083e3c979f6a5e3a7e2082a0f3b612a4f720aace8375bb1769db6f4902682c9e",
+    "deliverables/database-product-document.pdf": "27b6041022eb64fd7d15c56792439966cdda550a66916272c6dd17cbed5a64e4",
+    "deliverables/goal-stats-phase1-presentation.pdf": "20926ad3d0f3ce3a4a63bca33f1a9c3cba54a3e57ffa5f7928c6390c49a9547c",
+    "deliverables/phase-2/about.pdf": "c2020865dbddfbc5578c21ed792e09c31ddbc6fcbea26561932fb07264d55eb6",
+    "deliverables/phase-2/blog.pdf": "65ef528410f5950b4e91d9c69ffcc91c38266d616e8abf902fef9544f5d2c7bb",
+    "deliverables/phase-2/database-product-document.pdf": "177a7f3b79aaa49111873e5a02923d7c998730b14ace03654ffb0477a0cbc6ec",
+    "deliverables/phase-2/final-presentation.pdf": "5e21235b1c0d43ea33a3e82d7a263bae04a6e36ac01bfce3138e5268e257fd0f",
+    "deliverables/phase-2/product-overview-instructions.pdf": "e1a2231cbb8b0216dfcd921e4d852a691595ba75b8825b4547f5399e9d9c82ed",
+    "deliverables/phase-2/source-code-executable.pdf": "fcb6e09aea0b7883d2a680208780e4720e00f7b747b5757516037211ebfe6735",
+    "deliverables/product-overview-instructions.pdf": "f000fae0541599f37b742a47bf6d583d6107838a40f9a0c68e3715799233ce0b",
+    "deliverables/source-code-executable.pdf": "4dec8fe12e78b372808e1a0cea54404cc597991db46844e60b4bbf00de2d963b"
+  }
+}

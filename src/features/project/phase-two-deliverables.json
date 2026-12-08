@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Final Presentation",
+    "pdf": "/deliverables/phase-2/final-presentation.pdf"
+  },
+  {
+    "title": "About",
+    "pdf": "/deliverables/phase-2/about.pdf"
+  },
+  {
+    "title": "Blog",
+    "pdf": "/deliverables/phase-2/blog.pdf"
+  },
+  {
+    "title": "Product Overview & Instructions",
+    "pdf": "/deliverables/phase-2/product-overview-instructions.pdf"
+  },
+  {
+    "title": "Source Code & Executable",
+    "pdf": "/deliverables/phase-2/source-code-executable.pdf"
+  },
+  {
+    "title": "Database Product Document",
+    "pdf": "/deliverables/phase-2/database-product-document.pdf"
+  }
+]

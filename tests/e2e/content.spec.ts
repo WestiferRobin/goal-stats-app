@@ -54,88 +54,34 @@ testWithStaticNetwork("Blog retains four nonempty reflections and working shared
   await expect(page.locator("article")).toHaveCount(4);
 });
 
-testWithStaticNetwork("Project retains its guide, documentation, diagram, anchor and credits", async ({ page }) => {
-  const response = await page.goto("/project");
-  expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1, name: "Inside GoalStats" })).toBeVisible();
-  await expectShell(page, "/project");
-  await page.getByText("Project background and production architecture", {exact:true}).click();
-  for (const name of [
-    "Project Overview", "Production Architecture & Historical Catalog", "How Goal Stats Works",
-    "How to Use Goal Stats", "Database Design", "ER Diagram & Normalization",
-    "Database Relationships & Normalization", "Technology Stack & Implementation",
-    "Phase 1 Deliverables", "Original Development & AI Assistance",
-    "Current Progress & Next Steps", "Project Goals & Expected Outcomes",
-  ]) {
-    await selectProjectHeading(page, name);
-    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
-  }
-  await selectProjectHeading(page, "How to Use Goal Stats");
-  const guide = page.getByRole("heading", { name: "How to Use Goal Stats", exact: true }).locator("xpath=ancestor::section[1]");
-  await expect(guide.getByRole("listitem")).toHaveCount(10);
-  for (const step of await guide.getByRole("listitem").all()) await expect(step).toHaveText(/\S/);
-  await selectProjectHeading(page, "Database Design");
-  const image = page.getByRole("img", { name: "Goal Stats Phase 1 Entity Relationship Diagram" });
-  await image.scrollIntoViewIfNeeded();
-  await expect(image).toBeVisible();
-  await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await selectProjectHeading(page, "Phase 1 Deliverables");
-  await expect(page.getByRole("link", { name: "https://github.com/Estebansito1/RoadToTheFinal", exact: true })).toHaveAttribute("href", "https://github.com/Estebansito1/RoadToTheFinal");
-  await page.getByRole("link", { name: "View Phase 1 Deliverables", exact: true }).click();
-  await expect(page).toHaveURL(/\/project#phase-1-deliverables$/);
-  await expect(page.getByRole("heading", { name: "Phase 1 Deliverables", exact: true })).toBeInViewport();
-  await selectProjectHeading(page, "Database Design");
-  await page.getByRole("link", { name: "Open full-size ER diagram", exact: true }).click();
-  await expect(page).toHaveURL(/\/images\/goal-stats-er-diagram\.png$/);
+testWithStaticNetwork("Project preserves Phase 2 instructions, diagram, credits and local archives", async ({ page }) => {
+ await page.goto("/project");await expectShell(page,"/project");
+ for(const [tab,heading] of [["Overview","Product Overview"],["Usage guide","How to Use GoalStats"],["Data model & ER diagram","Database Design"],["Technology","System Architecture"],["Deliverables & credits","Phase 2 Deliverables"],["Status & goals","Phase 2 Improvements"]]){
+  await page.getByRole("tab",{name:tab,exact:true}).click();await expect(page.getByRole("heading",{name:heading,exact:true})).toBeVisible();
+ }
+ await page.getByRole("tab",{name:"Usage guide"}).click();await expect(page.getByRole("tabpanel").getByRole("listitem")).toHaveCount(14);
+ await page.getByRole("link",{name:"View Phase 2 Deliverables",exact:true}).click();await expect(page).toHaveURL(/#phase-2-deliverables$/);
+ const region=page.getByRole("region",{name:"Phase 2 Deliverables"});await expect(region.getByRole("link")).toHaveCount(6);
+ await expect(page.getByRole("region",{name:"Phase 1 Deliverables"}).getByRole("link")).toHaveCount(6);
+ await expect(page.locator('a[href*="drive.google.com"],a[href*="docs.google.com"]')).toHaveCount(0);
 });
 
-testWithStaticNetwork("Project local deliverables and full-size diagram return usable resources", async ({ page, request }) => {
-  await page.goto("/project");
-  const resources = [
-    ["Presentation", "/deliverables/goal-stats-phase1-presentation.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
-    ["Database Product Overview & Instructions", "/deliverables/product-overview-instructions.pdf", "application/pdf"],
-    ["Source Code & Executable", "/deliverables/source-code-executable.pdf", "application/pdf"],
-    ["Database Product Document", "/deliverables/database-product-document.pdf", "application/pdf"],
-    ["Open full-size ER diagram", "/images/goal-stats-er-diagram.png", "image/png"],
-  ];
-  const responses = await Promise.all(resources.map(([, path]) => request.get(path, { maxRedirects: 0 })));
-  for (const [index, [name, path, mime]] of resources.entries()) {
-    await selectProjectHeading(page, name === "Open full-size ER diagram" ? "Database Design" : "Phase 1 Deliverables");
-    await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
-    const response = responses[index];
-    expect(response.status(), path).toBe(200);
-    expect(response.headers()["content-type"].split(";")[0], path).toBe(mime);
-    expect((await response.body()).byteLength, path).toBeGreaterThan(0);
-  }
-  await selectProjectHeading(page, "Phase 1 Deliverables");
-  const downloadEvent = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Presentation", exact: true }).click();
-  const download = await downloadEvent;
-  expect(download.suggestedFilename()).toBe("goal-stats-phase1-presentation.pptx");
-  expect(await download.failure()).toBeNull();
+testWithStaticNetwork("All twelve archived PDFs and both diagrams return usable resources",async({request})=>{
+ for(const phase of ["", "phase-2/"]) for(const name of [phase ? "final-presentation" : "goal-stats-phase1-presentation","about","blog","product-overview-instructions","source-code-executable","database-product-document"]){
+  const response=await request.get(`/deliverables/${phase}${name}.pdf`);expect(response.status()).toBe(200);expect(response.headers()["content-type"]).toContain("application/pdf");expect((await response.body()).subarray(0,5).toString()).toBe("%PDF-");
+ }
+ for(const name of ["entity-relationship","system-architecture"]){const response=await request.get(`/images/phase-2/${name}.png`);expect(response.status()).toBe(200);expect(response.headers()["content-type"]).toContain("image/png");}
 });
-
-const projectGroups = [
- ["Overview", "Project Overview", "Production Architecture & Historical Catalog"],
- ["Usage guide", "How Goal Stats Works", "How to Use Goal Stats"],
- ["Data model & ER diagram", "Database Design", "ER Diagram & Normalization", "Database Relationships & Normalization"],
- ["Technology", "Technology Stack & Implementation"],
- ["Deliverables & credits", "Phase 1 Deliverables", "Original Development & AI Assistance"],
- ["Status & goals", "Current Progress & Next Steps", "Project Goals & Expected Outcomes"],
-];
-async function selectProjectHeading(page: Page, heading: string) {
- await page.getByRole("tab", {name: projectGroups.find(group => group.slice(1).includes(heading))![0]}).click();
-}
 
 testWithStaticNetwork("Project direct and repeated deliverables fragments reveal, focus and scroll the preserved section",async({page})=>{
- await page.goto('/project#phase-1-deliverables');
- const region=page.getByRole('region',{name:'Phase 1 Deliverables'});
- await expect(region).toBeFocused();await expect(page.getByRole('heading',{name:'Phase 1 Deliverables',exact:true})).toBeInViewport();
+ await page.goto('/project#phase-2-deliverables');
+ const region=page.getByRole('region',{name:'Phase 2 Deliverables'});
+ await expect(region).toBeFocused();await expect(page.getByRole('heading',{name:'Phase 2 Deliverables',exact:true})).toBeInViewport();
  await page.getByRole('tab',{name:'Overview',exact:true}).click();await expect(region).toBeHidden();
- await page.getByRole('link',{name:'View Phase 1 Deliverables',exact:true}).click();await expect(region).toBeFocused();
+ await page.getByRole('link',{name:'View Phase 2 Deliverables',exact:true}).click();await expect(region).toBeFocused();
  await expect(page.getByRole('tab',{name:'Deliverables & credits'})).toHaveAttribute('aria-selected','true');
  await page.getByRole('tab',{name:'Deliverables & credits'}).press('Home');await expect(page.getByRole('tab',{name:'Overview',exact:true})).toBeFocused();
- await page.getByRole('tab',{name:'Overview',exact:true}).press('End');await expect(page.getByRole('heading',{name:'Project Goals & Expected Outcomes'})).toBeVisible();
+ await page.getByRole('tab',{name:'Overview',exact:true}).press('End');await expect(page.getByRole('heading',{name:'Phase 2 Improvements'})).toBeVisible();
 });
 
 for(const width of [1440,768,390,320]) testWithStaticNetwork(`informational views preserve section access and reflow at ${width}px`,async({page})=>{
@@ -176,8 +122,8 @@ testWithStaticNetwork('About biographies and Blog reading controls work with key
 
 for (const width of [1440,768,390,320]) test('sticky header clears Project deliverables fragment at '+width, async ({page}) => {
  await page.setViewportSize({width,height:1000});
- await page.goto('/project#phase-1-deliverables');
- const heading=page.getByRole('heading',{name:'Phase 1 Deliverables',exact:true});
+ await page.goto('/project#phase-2-deliverables');
+ const heading=page.getByRole('heading',{name:'Phase 2 Deliverables',exact:true});
  await expect(heading).toBeInViewport();
  await expect.poll(async()=> (await heading.boundingBox())!.y-(await page.getByRole('banner').boundingBox())!.height).toBeGreaterThanOrEqual(0);
 });

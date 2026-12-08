@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Presentation",
+    "pdf": "/deliverables/goal-stats-phase1-presentation.pdf"
+  },
+  {
+    "title": "About",
+    "pdf": "/deliverables/about.pdf"
+  },
+  {
+    "title": "Blog",
+    "pdf": "/deliverables/blog.pdf"
+  },
+  {
+    "title": "Product Overview & Instructions",
+    "pdf": "/deliverables/product-overview-instructions.pdf"
+  },
+  {
+    "title": "Source Code & Executable",
+    "pdf": "/deliverables/source-code-executable.pdf"
+  },
+  {
+    "title": "Database Product Document",
+    "pdf": "/deliverables/database-product-document.pdf"
+  }
+]

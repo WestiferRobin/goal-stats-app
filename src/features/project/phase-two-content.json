@@ -1,0 +1,646 @@
+{
+  "about": [
+    {
+      "text": "About Team Squared",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Team Squared is a hypothetical software company developing GoalStats, a women’s football analytics application focused on historical FIFA Women’s World Cup results, team comparisons, hypothetical match predictions, and tournament simulations. It brings football data, database technology, and model-generated estimates into one easy-to-use application. During Phase 2, we expanded the application's functionality, improved its software architecture, and strengthened the integration between the frontend, backend, and database. The 2027 FIFA Women’s World Cup continues to inform our future direction.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Our Mission",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Our mission is to make football data easier to explore, analyze, and understand by giving users access to team information, historical results, match scenarios, predictions, expected goals, momentum, and advanced analytics in one place. We aim to provide an accessible and reliable platform for football fans, researchers, and analysts interested in women’s football.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "The Problem We Are Solving",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Football information is often spread across different websites, statistics pages, and data sources. GoalStats brings important match and team information together and uses that data to generate predictions and analytics that are easier for users to understand. By combining historical data with interactive analytical tools, our application allows users to explore different match and tournament scenarios without relying on multiple platforms.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Value to Users",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Users can compare available team information and historical Women’s World Cup results, create hypothetical match scenarios, view predicted win/draw/loss probabilities, explore model-generated expected goals and momentum estimates, and save prediction snapshots for later review.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Phase 2 expands these capabilities through historical backtesting and Monte Carlo tournament simulations, allowing users to explore historical model performance and potential tournament outcomes. These estimates are intended for analytical and educational purposes rather than guaranteed predictions.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Future Direction",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "The 2027 FIFA Women’s World Cup remains a major part of our long-term vision for GoalStats. Beyond this course, we hope to continue developing the application by incorporating larger datasets, additional leagues and tournaments, external football data sources, improved prediction models, and personalized user experiences.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Phase 2 introduces user authentication and account-specific saved scenarios and predictions. Future development may include enhanced account personalization, additional analytical tools, and expanded research capabilities. Our goal is to develop GoalStats into a more comprehensive football analytics platform that could eventually support research, sports analysis, and commercial applications.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Team Roles",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Esteban Naranjo: Frontend Architecture / API Reliability / Product & Application Integration",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Wesley Webb (Team Lead): Backend Architecture / Database Integration / Prediction Engine & Monte Carlo Simulation",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Nikita Bordbar: User Accounts & Authentication / Frontend & Backend Integration",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Mehla Abebe: Database Development / Historical Data / Frontend & Backend Integration",
+      "style": "NORMAL_TEXT",
+      "list": false
+    }
+  ],
+  "authors": [
+    {
+      "id": "esteban",
+      "name": "Esteban Naranjo",
+      "role": "Frontend Architecture / API Reliability / Product & Application Integration",
+      "attribution": "Esteban Naranjo",
+      "paragraphs": [
+        "I think GoalStats is unique because it brings football data, match analysis, predictions, and deeper analytics together in one application. My role has focused on designing and developing the website while helping connect the frontend to the Flask backend so the system is easy to use and understand. Throughout Phase 1, I worked on developing the user interface for features such as match scenarios, win probabilities, expected goals, momentum, team comparisons, saved prediction snapshots, model backtesting, and Monte Carlo tournament simulations.",
+        "During Phase 2, my contributions focused on improving the frontend architecture and operational reliability of the application. I worked on organizing the frontend code, separating API communication from interface components, improving error handling, and making communication between the frontend and backend more reliable. I also tested the deployed application and prepared our final presentation to showcase the team's individual contributions and the progress we made throughout the semester. This experience helped me better understand how database-driven applications connect frontend interfaces, backend services, and stored data to create a functional product.",
+        "What interests me most about GoalStats is its potential to keep growing beyond this class and eventually support analysis for the 2027 FIFA Women’s World Cup. I believe there are many opportunities to expand the application by incorporating additional football data, improving prediction models, and developing more personalized experiences for users. Working on this project has strengthened my technical skills while teaching me the importance of teamwork, communication, software architecture, and building reliable applications. I would like to see GoalStats continue developing beyond the semester into a product that football fans, researchers, and analysts could eventually use."
+      ]
+    },
+    {
+      "id": "nikita",
+      "name": "Nikita Bordbar",
+      "role": "User Accounts & Authentication / Frontend & Backend Integration",
+      "attribution": "Nikita Bordbar",
+      "paragraphs": [
+        "What interests me most about GoalStats is how it brings technology, sports, and data analytics together while bringing more attention to women’s football. During Phase 1, my role focused on designing and developing the About and Blog pages, helping with frontend and backend integration, and maintaining a consistent design throughout the website. I wanted to make sure our application was easy to navigate and that users could understand our team's goals, purpose, and the importance of using historical football data to analyze team performance.",
+        "During Phase 2, I focused on improving the website's functionality by developing the Project page and implementing user authentication. I worked on both the frontend and backend to allow users to register, log in, and log out of their accounts. This involved connecting the user interface to the authentication API, implementing password validation and hashing, managing user sessions, and updating the PostgreSQL database. I also manually tested the authentication process and worked through database and integration issues. This experience helped me better understand how the frontend, backend, and database communicate to create a functional application.",
+        "Throughout this project, I strengthened my skills in full-stack development, database management, debugging, and working collaboratively through GitHub. I also learned the importance of communication, teamwork, and testing when developing a software product. In the future, I would like to see GoalStats expand to include more individual player statistics, personalized user experiences, and improved predictions for the 2027 FIFA Women’s World Cup. I hope this application has the potential to become a useful tool for football fans and analysts while increasing the visibility of women’s football."
+      ]
+    },
+    {
+      "id": "wesley",
+      "name": "Wesley Webb",
+      "role": "Backend Architecture / Database Integration / Prediction Engine & Monte Carlo Simulation",
+      "attribution": "Wesley Webb (Team Lead)",
+      "paragraphs": [
+        "What makes GoalStats unique to me is the combination of database systems, mathematical modeling, and software engineering applied to women's football. Instead of simply displaying historical match results, GoalStats allows users to explore hypothetical match scenarios, compare teams, generate predictions, and evaluate prediction models against historical data. During Phase 1, my primary responsibility was developing the backend and establishing the technical foundation connecting the database, prediction models, and frontend application.",
+        "During Phase 2, my focus shifted toward improving the software architecture, integrating my teammates' contributions, and preparing GoalStats for its final release. I worked on the Flask backend, PostgreSQL database integration, API contracts, frontend architecture, and automated testing. I also coordinated authentication requirements and account ownership to ensure users could securely manage their saved scenarios and predictions. This project reinforced the importance of designing maintainable software, validating database operations, and ensuring that independently developed components work together as a complete system.",
+        "Moving forward, I would like to see GoalStats develop into a research and analytics platform supporting the 2027 FIFA Women's World Cup. Potential improvements include expanding the historical dataset, incorporating player level statistics, and exploring more advanced mathematical prediction models. As a graduate computer science student, I see this project as an opportunity to connect database theory with computational science and practical software engineering. Working with my teammates throughout the semester has also strengthened my understanding of technical leadership, collaboration, and the challenges of delivering a complete software product."
+      ]
+    },
+    {
+      "id": "mehla",
+      "name": "Mehla Abebe",
+      "role": "Database Development / Historical Data / Frontend & Backend Integration",
+      "attribution": "Mehla Abebe",
+      "paragraphs": [
+        "The 2026 FIFA World Cup was a monumental event that united people from different parts of the world through a shared love of football. As someone who actively followed the tournament, this project felt personal to me. Many of my loved ones bet on games based mostly on faith in their favorite teams rather than on statistical analysis. Goal Stats allows us to apply database design, statistical analysis, and prediction models to historical football data to make more informed conclusions about current teams.",
+        "The project provides predictive analytics for women’s football teams and could help countries evaluate teams and players as they prepare for future competitions, including the 2027 FIFA Women’s World Cup. During the first phase, my role focused on identifying and preparing historical data for predictive analytics. This data is seeded into the system to identify patterns in wins, draws, losses, goals scored, and goals conceded. ",
+        "During the second phase, I helped improve the system’s analytical capabilities by adding historical team statistics. This logic finds every match involving a selected team, counts wins, draws, and losses, calculates goals scored and conceded, and counts each competition as a tournament appearance. I also helped remove Redis, a temporary in-memory caching system. Although Redis can improve efficiency, it was unnecessary for the current version of the application, so removing it simplified development, testing, and the overall system architecture.I believe this application still has the potential to grow into a valuable tool that businesses and fans can use to better understand football data and make more informed decisions. "
+      ]
+    }
+  ],
+  "overview": [
+    {
+      "text": "Product Overview",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "GoalStats is a database-driven women's football analytics application developed by Team Squared. It brings historical FIFA Women's World Cup results, national-team comparisons, hypothetical match predictions, saved analytics, historical backtesting, and Monte Carlo tournament simulations into one platform.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "PostgreSQL organizes the historical data and stores user-created scenarios and predictions. The Phase 2 implementation includes user accounts and account-specific ownership of saved scenarios and predictions. Users can explore past matches, compare teams, test hypothetical match conditions, simulate tournament outcomes, and revisit saved results. The application makes women's football data easier to explore, analyze, and interpret.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "During Phase 2, GoalStats expanded its functionality through improved frontend and backend architecture, enhanced API reliability, historical team statistics, updated prediction capabilities, and advanced analytical tools. The application provides an interactive environment for exploring football data and hypothetical outcomes while supporting our long-term vision for the 2027 FIFA Women's World Cup.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "How to Use GoalStats",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Access the application. Open the application at https://goal-stats-app.vercel.app/. Navigate using Home, Teams, Matches, Predictions, and Analytics. Production registration, login, session persistence, authenticated workspaces, saved-record persistence and logout were verified on December 7, 2026. These are focused acceptance results, not exhaustive certification.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Register an account. Select Register, enter an unused email address and a password of 15–128 characters, and confirm the password. After registration, the application redirects to Login.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Log in. Enter your registered email and password to unlock the interactive Teams, Matches, Predictions, and Analytics workspaces. Guests can access public informational pages and limited workspace previews, but cannot use protected interactive features or access private saved records.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Explore teams. Select Teams and choose two different national teams to compare available ratings, head-to-head results, historical performances, and team statistics.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Browse historical matches. Select Matches and filter Women's World Cup results by competition edition or national team. Explore previous match scores and tournament results.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Create a hypothetical scenario. On Matches, select two different teams and enter team strengths, match minute, scores, possession, and match statistics.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Generate a prediction preview. Select Generate Preview to review win/draw/loss probabilities, expected remaining goals, likely scores, and prediction explanations. This operation does not save a database record.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Save the result. Select Save new scenario and prediction to store a scenario and its generated prediction in PostgreSQL for future review.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Review or update saved records. On Predictions, reopen saved scenarios to change permitted match statistics or browse earlier predictions. Updating a scenario does not change its previously saved predictions.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Explore match analytics. From a saved prediction, select View Analytics to inspect match momentum, probability and possession history, expected goals remaining, and saved match states.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Run a Monte Carlo tournament simulation. Navigate to Analytics and select Tournament Simulation. Configure the participating national teams and simulation inputs, then select Run Simulation. Review the generated advancement probabilities, championship probabilities, most likely champion, and most common final matchup.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Explore historical backtesting. Navigate to Analytics and select Backtesting. Use the available historical analysis tools to explore retrospective model results and compare model-generated estimates against historical outcomes. These results are experimental and do not guarantee future prediction accuracy.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Interpret simulation results. Review the number of simulations executed, model version, random seed, and outcome probabilities. Tournament simulations represent hypothetical outcomes based on the selected teams and model assumptions.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Log out. Use the account navigation to log out. Protected workspaces become restricted again, and private saved records are no longer accessible.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Phase 2 Improvements",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Phase 2 introduces several improvements to the original application:",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Improved frontend architecture and code organization.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Enhanced API communication, request handling, and error management.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Expanded backend architecture and database integration.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Enhanced historical team statistics and comparisons.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Updated hypothetical match prediction engine.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Monte Carlo tournament simulations.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Historical backtesting and retrospective analysis.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Improved application integration and maintainability.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "User registration, login, logout, session management, and account-specific ownership of saved scenarios and predictions.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Phase 2 Limitations",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "GoalStats remains an academic database-driven application under continued development. Historical data and available team ratings may be incomplete. Predictions use model assumptions and hypothetical inputs rather than a machine-learning model trained on the imported historical matches.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Monte Carlo simulations and historical backtesting provide experimental analytical results and should not be interpreted as guaranteed real-world outcomes.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Automatic live match tracking, player-level statistics, and additional external football data integrations remain areas for future development.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "User authentication and account-specific ownership are implemented in Phase 2. Production registration, login, session persistence, authenticated workspaces, saving and reopening records through a separate login, and logout were verified on December 7, 2026. Saved scenarios and predictions remain restricted to their owning account. Unresolved testing and production migration/backup verification caveats remain as documented.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Future Development",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Future development may include additional historical datasets, live football data integration, player-level statistics, enhanced prediction models, enhanced account personalization, and expanded tournament analysis.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Our long-term goal is to continue developing GoalStats into a comprehensive women's football analytics platform that could support fans, researchers, and analysts interested in the 2027 FIFA Women's World Cup and future competitions.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    }
+  ],
+  "source": [
+    {
+      "text": "Source Code and Deployed Application",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Backend (Flask API, SQLAlchemy models, PostgreSQL schema and migrations):\u000bhttps://github.com/WestiferRobin/goal-stats-service",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Frontend (React / Next.js application):\u000bhttps://github.com/WestiferRobin/goal-stats-app",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Executable (deployed website):\u000bhttps://goal-stats-app.vercel.app",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Original RoadToTheFinal prototype:\u000bhttps://github.com/Estebansito1/RoadToTheFinal\u000bThe original prototype provided the foundation for the backend prediction engine and initial user interface concepts, which were adapted and expanded to support women's football and the FIFA Women's World Cup.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Original Development and Extensions",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Team Squared extended the earlier RoadToTheFinal football prediction prototype into a database-driven application.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Phase 1 additions included a React/Next.js frontend, Flask REST endpoints, a five-table PostgreSQL schema with relational constraints, historical Women's World Cup data import and browsing, editable hypothetical match scenarios, saved predictions and input snapshots, prediction history, Analytics views, automated tests, and cloud deployment.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "During Phase 2, Team Squared expanded the original application through improvements to the frontend and backend architecture, database integration, API reliability, historical team statistics, prediction engine, historical backtesting, and Monte Carlo tournament simulations.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "These improvements represent additional development beyond the original RoadToTheFinal prototype and the Phase 1 submission. The prediction approach remains based on model assumptions and hypothetical inputs rather than being represented as a newly trained machine-learning model.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Phase 2 Technical Contributions",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Improved frontend architecture and code organization.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Separation of API communication and user interface components.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Enhanced request handling and error management.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Expanded PostgreSQL database schema and backend architecture.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Enhanced historical team statistics and comparisons.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Updated prediction engine and analytical capabilities.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Monte Carlo tournament simulation implementation.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Historical backtesting integration.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Full-stack user registration, login, logout, password hashing, PostgreSQL session management, authenticated workspaces, and account-specific scenario and prediction ownership.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Full-stack application integration, local verification, production release, and focused production authentication and saved-record persistence verification.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Individual Contribution Summary",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "Esteban Naranjo: Frontend Architecture & API Reliability",
+      "style": "HEADING_3",
+      "list": false
+    },
+    {
+      "text": "Improved frontend organization and maintainability.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Worked on separating API communication from user interface components.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Improved request handling, operational reliability, and error management.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Supported frontend and backend application integration.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Tested core functionality on the deployed application.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Designed and prepared the final project presentation.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Wesley Webb: Backend Architecture & System Integration",
+      "style": "HEADING_3",
+      "list": false
+    },
+    {
+      "text": "Expanded the Flask backend architecture and database integration.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Improved the prediction engine and historical team statistics.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Developed and integrated Monte Carlo tournament simulations.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Supported historical backtesting and retrospective analysis.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Coordinated frontend and backend integration, including final authentication integration, account authorization, and application verification.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Managed deployment preparation and project coordination.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Nikita Bordbar: User Accounts & Authentication",
+      "style": "HEADING_3",
+      "list": false
+    },
+    {
+      "text": "Developed login and registration interfaces.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Implemented frontend authentication form validation.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Worked on account-related navigation and interface components.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Implemented and integrated backend authentication endpoints, password hashing, and PostgreSQL session management with the frontend.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Contributed to logout functionality and authentication testing.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Mehla Abebe: Database & Historical Data Integration",
+      "style": "HEADING_3",
+      "list": false
+    },
+    {
+      "text": "Contributed to historical team statistics development.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Supported database and backend architecture improvements, including removal of the Redis dependency.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Developed authentication starter code.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Collaborated on database, frontend, and backend integration.",
+      "style": "NORMAL_TEXT",
+      "list": true
+    },
+    {
+      "text": "Phase 2 Scope",
+      "style": "HEADING_2",
+      "list": false
+    },
+    {
+      "text": "The Phase 2 application supports historical match and team browsing, historical team comparisons, hypothetical prediction previews, persistent scenarios and predictions, prediction history, match analytics, and Monte Carlo tournament simulations. A historical backtesting interface is also available for retrospective analysis.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Phase 2 improves the application's architecture, maintainability, database integration, and analytical capabilities while retaining the core functionality developed during Phase 1.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Automatic live data feeds, player-level statistics, and additional external football data integrations remain opportunities for future development.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "User authentication, session management, and account-specific ownership of saved scenarios and predictions are implemented. Production registration, login, session persistence, authenticated workspaces, saving and reopening records through a separate login, and logout were verified on December 7, 2026. The frontend authentication fix is commit b5f9987; exact Render revision and database migration/backup evidence remain separate verification items. These focused checks do not replace unresolved testing caveats or exhaustive certification. Prediction and simulation results remain hypothetical and should not be interpreted as guaranteed real world outcomes.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    }
+  ],
+  "architecture": [
+    {
+      "text": "The browser renders feature views and sends same-origin requests to Next.js API routes. The gateway uses an allowlisted backend path/method contract, supplies server-only service authentication where configured, and forwards only the approved session cookie. Flask routers validate requests and user access; services coordinate repositories and pure calculation code. SQLAlchemy repositories execute PostgreSQL operations. The engine performs calculations without owning the browser session or directly replacing the persistence layer. [3–4]",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Figure 1. Logical request and persistence architecture. The Vercel-to-Render production authentication and saved-record persistence flow was verified on December 7, 2026. The exact deployed Render revision remains unverified.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "The frontend is organized into feature views, components, hooks and API modules. Shared session state exposes verifying, guest, authenticated and unavailable states. Public navigation remains available while protected workspaces wait for verification or recover from an outage. API errors are handled without automatically replaying mutations.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "The deployment configuration uses Vercel for Next.js, Render for the Flask service, and PostgreSQL for persistence. Production requires the correct backend endpoint, exact trusted application origin, server-only service token, database connection and secure cookie configuration. No credentials are included here. Local source inspection does not prove hosted configuration or published GitHub parity.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    }
+  ],
+  "databaseIntro": "The schema separates historical catalog facts from hypothetical work, identity/security records, and enrichment evidence. Teams and competitions are reused by matches. Scenarios reference two teams and optionally a historical match. Predictions reference scenarios and retain the inputs used for that prediction. Users own new scenarios; session and attempt tables support authentication without mixing security state into football facts.",
+  "normalization": [
+    {
+      "text": "Teams and competition identities are stored once and referenced through foreign keys. Match observations are distinct from hypothetical scenarios; prediction outputs are distinct from editable scenario state. Release/run tables hold cohort-level provenance separately from individual observations and team ratings. This reduces update anomalies and avoids repeating parent facts in every child row.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Some duplication is deliberate. Scenario ratings preserve the assumptions chosen for that scenario instead of silently following later catalog enrichment. Prediction input_snapshot and details are JSONB objects that preserve the calculation context and output explanation. These snapshots favor reproducibility and historical interpretation; they are not a substitute for relational keys or a claim that all data is fully decomposed.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Database checks protect ranges, distinct teams, probability sums, object-valued snapshots and required source values. API schemas add cross-field and request-specific rules, including shots-on-target consistency. A rule enforced by a request validator is not automatically a database CHECK. Append-only prediction behavior is an application contract; no immutability trigger is claimed.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    }
+  ],
+  "limitations": [
+    {
+      "text": "Historical coverage is bounded by approved source material and by what each environment has explicitly imported. Rankings and experimental ratings have source dates and applicability limits. Player-level events, complete live feeds and unobserved match-state measurements are outside the documented dataset.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "The prediction engine uses simplified heuristic strengths, an independent-goal model and a modeled regulation horizon. Momentum is a constructed indicator; simulation frequencies depend on assumed inputs and bracket rules. Backtest outcomes depend on evidence eligibility, historical reconstruction and disclosed assumptions. Strong retrospective metrics alone would not establish real-world calibration or future predictive validity.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    },
+    {
+      "text": "Focused production authentication and saved-record persistence passed on December 7, 2026. Two previously recorded browser test timeouts remain unresolved; these focused checks do not rerun or supersede that evidence. Exact Render revision, production migration identity and backup/restore evidence remain unverified. Future development could include broader verified datasets and further model validation.",
+      "style": "NORMAL_TEXT",
+      "list": false
+    }
+  ]
+}

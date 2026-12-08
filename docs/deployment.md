@@ -76,12 +76,34 @@ Other runtimes continue to reject RFC `Forwarded`. Configure
 the edge to replace forwarding headers rather than accepting browser-supplied values.
 Unrelated forwarding headers and browser cookies are never forwarded upstream.
 
+### Registration blocker deployment checks
+
+For `goal-stats-app.vercel.app`, verify the three server variables above in Vercel's
+**Production** scope. The origin must have no trailing slash, whitespace, quotes or
+path. Compare the service credential privately with Render; never put it in logs.
+Deploy the frontend commit containing the matching-Forwarded validation after
+saving the environment configuration. Redeploying the older blanket-rejection code
+does not address Vercel's `Forwarded` header. No backend migration is part of this fix.
+
+Check Render `/health` and `/ready` before the frontend release. The current backend's
+readiness implementation verifies its packaged Alembic head and queries the required
+models, including users, sessions and authentication attempts. A public `Healthy`
+response does not independently identify the deployed backend commit or database
+revision; confirm those in Render if a backend release is also required. Do not
+reset data or stamp migrations to bypass a readiness failure.
+
+After deployment, register one dedicated test account through the production form,
+log in, reload and open a second tab, read the protected workspaces, then log out.
+Verify the session cookie is HttpOnly, Secure, SameSite=Lax and scoped to `/api`;
+verify `/api/auth/me` and protected reads return 401 after logout. Also verify missing
+CSRF and a foreign Origin still return 403. Keep credentials and cookie values out
+of evidence. A successful local build or gateway test does not certify these live flows.
+
 The backend `/api/v1` session path maps to frontend `/api`, preserving HttpOnly,
 SameSite and Secure attributes. Its old `/api/v1/auth` deletion maps separately to
 `/api/auth`, so it cannot erase the new session. Logout expires both paths.
 Initial public previews remain unauthenticated; protected interactions require a session
 under the [approved access policy](access-policy.md). Operation and saved-record authorization belongs to the
-backend session owner, independently of the service token. Local full-stack certification passed on December 7, 2026. Hosted configuration
-and live verification remain required under a separately authorized release.
+backend session owner, independently of the service token. Local full-stack certification passed on December 7, 2026. Focused production authentication, session persistence, saved-record persistence and logout passed on December 7, 2026. Exact Render revision, production migration identity and backup/restore evidence remain unverified; see [release notes](release.md).
 
 Development-only loopback compatibility is described in [development](development.md#local-account-forms-and-loopback-names). It requires matching browser Origin and Host on the listener port; it is disabled for production and Vercel. It does not grant cross-origin browser access.
