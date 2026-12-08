@@ -1,8 +1,8 @@
 # GoalStats frontend architecture
 
-The eight-view frontend implements the accepted navy/pink wireframes using the
-existing feature architecture. Form values, calculations, URLs and workflows retain their established owners. Authentication remains unimplemented.
-The eight pages share a header, navigation, main landmark and footer. `/demo`
+The ten-view frontend implements the accepted navy/pink wireframes using the
+existing feature architecture. Form values, calculations, URLs and workflows retain their established owners. Login/Register and session-aware saved workflows are implemented.
+The ten pages share a header, navigation, main landmark and footer. `/demo`
 remains a separate disabled historical reference.
 
 ## Composition and ownership
@@ -23,7 +23,7 @@ The backend still owns prediction mathematics, persistence and authorization.
 Historical evaluation additionally reads approved versioned evidence files.
 No frontend engine, ORM, authentication provider or global state framework was added.
 
-- `src/app`: Eight route entry points, root document/fonts, error/loading boundaries and existing proxy/static route handlers
+- `src/app`: Ten route entry points, root document/fonts, error/loading boundaries and existing proxy/static route handlers
 
 - `src/styles/tokens.css`: Existing surface colors, action/focus colors, typography, spacing and image/gradient tokens; fixed dark navy/pink theme (`color-scheme: dark`), no theme toggle
 
@@ -89,8 +89,9 @@ Existing project information, architecture image and all Phase 1 resource links 
 
 Both record-ID query parameters together remain invalid in Predictions/Analytics.
 Monte Carlo and backtesting remain sections, not new routes or unmounting tabs.
-No detail routes, account routes, menus with unsupported actions or feature gates
-were introduced. All existing navigation links retain their URLs.
+Login and Register are account routes. All four feature views retain public previews,
+but their controls require a session under the [approved policy](access-policy.md).
+No additional detail routes or menus with unsupported actions were introduced. All existing navigation links retain their URLs.
 
 ## Shared interface
 
@@ -175,23 +176,35 @@ server-only service credential is never a browser user identity.
   keeps evidence-unavailable results separate from failures, blocks unsupported
   1991 accuracy and preserves research/prospective-validation limitations.
 
-## Gold Team boundary
+## Authentication boundary
 
-Authentication remains unimplemented . `ApplicationHeader` receives
-an optional React-node slot through `PageLayout`; Gold Team can compose verified
-account controls without coupling authentication to football drafts or charts.
-The slot is empty by default and performs no session request.
+`src/features/auth` owns login, registration, account controls and browser session
+observation. The authoritative session store has verifying, guest, authenticated and
+unavailable states; only authenticated permits protected requests. AccountControls
+and FeatureAccess subscribe to that store. `SessionBoundary` verifies the session before restoring private feature
+state, rechecks on focus/visibility and periodically, and remounts private controllers
+on account changes without remounting public account forms. Concurrent verification
+requests are deduplicated per revision. Cross-tab notifications carry no credentials. Logout, expiration
+and account switches discard private browser state and reject stale responses;
+a public guest preview may survive first login. A service outage does not erase an
+uncertain-write marker or automatically retry mutations.
 
-Do not infer identity from the service bearer token. The unchanged proxy keeps
-`SERVICE_API_TOKEN` server-side and applies the existing method, origin, target,
-body-size and error policies. Service authorization errors are not automatically
-translated into end-user session expiry.
+The optional `PageLayout.accountControls` slot composes verified account controls
+without moving football workflow ownership. `/api/auth` and `/api/football` retain
+explicit route allowlists, destination validation and sanitized errors. Shared gateway
+security validates Origin, CSRF and forwarding assertions, forwards only the session
+cookie to auth/protected routes, and maps backend cookie paths without letting the
+legacy-cookie deletion erase the new session. `SERVICE_API_TOKEN` remains server-only.
 
-Saved records remain shared. Gold Team must define identity/session endpoints,
-server-enforced ownership, legacy NULL-owner policy, private-cache invalidation,
-return URLs and expiry/recovery flows. The application has no provider, login page,
-session store, token forwarding, ownership assignment, private-record label or
-assumed account contract. Exact account contracts remain subject to agreement.
+Flask enforces feature interaction authentication and saved-record ownership from
+PostgreSQL sessions. PageLayout keeps its public heading outside the shared
+FeatureAccess prompt and inert, dimmed workspace (with disabled native form controls)
+for Matches, Teams, Predictions and Analytics; Teams avoids detailed fetches
+until authenticated. The gateway/browser share route classification while Flask
+independently checks its own endpoints. The service token
+never grants a user identity. Other users’ and ownerless records return 404; missing
+sessions return 401; denied request-security checks return 403. Browser visibility
+controls complement these backend checks rather than replacing them.
 
 ## Inactive reference code
 
@@ -294,10 +307,10 @@ the single main landmark, contained workspace scrolling and existing footer beha
 
 The approved pink flaming-ball favicon was manually accepted in Chrome. Preserve
 `src/app/icon.svg`, the shared logo and accepted ten-image wireframe ZIP. Login/Register
-images establish desktop direction, not implemented auth or exhaustive state/mobile
-specifications. Phase 1 PDFs/ER image are historical; the
+images establish desktop direction; the implementation additionally verifies responsive
+password controls and session transitions. Phase 1 PDFs/ER image are historical; the
 [current database map](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/database.md#current-schema)
-describes the 11-table implementation.
+describes the 13-table implementation.
 
 ## Why these boundaries matter
 
@@ -306,7 +319,7 @@ controls provide consistent appearance and accessibility without hiding validati
 Feature hooks preserve one owner for drafts, cancellation and uncertain saves; pure
 domain helpers are independently testable. Server-only gateway credentials protect
 the service boundary. Flask remains authoritative for calculation/persistence and
-future owner authorization; hiding a frontend button cannot enforce access.
+owner authorization; hiding a frontend button cannot enforce access.
 
 See [remaining work](TODO.md), [testing](testing.md) and the single
 [Gold Team guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).

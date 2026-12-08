@@ -5,6 +5,9 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import About from "./about/page";
 import Blog from "./blog/page";
 import Project from "./project/page";
+vi.mock("@/features/auth/components/account-controls", () => ({
+  AccountControls: () => null,
+}));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 for (const [name, Component] of [["About",About],["Project",Project]] as const) {
  it(`${name} describes implemented features and research limitations`, () => {

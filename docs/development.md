@@ -31,7 +31,7 @@ set 3001 privately when another application uses 3000. Port conflicts fail rathe
 another port or terminating another process. Existing native servers are not stopped
 by deploy or stop. Use Ctrl+C in their own terminal.
 
-Native `.env.local` uses `FOOTBALL_API_BASE_URL=http://127.0.0.1:5100`. Docker
+For a fully local stack, set `.env.local` to `FOOTBALL_API_BASE_URL=http://127.0.0.1:5100`; the example selects Render. Docker
 Compose overrides the server-only origin with `http://host.docker.internal:5100`
 and sets `GOALSTATS_LOCAL_DOCKER=1`. The existing proxy permits this exact origin
 only in development outside Vercel; production restrictions are unchanged.
@@ -66,4 +66,22 @@ Use Node.js 24.22.3 and npm 11.19.1. Supported policy: Node >=24.22.3 <25 and np
 
 ## Extending the frontend
 
-Follow [architecture](architecture.md) and the four feature guides. Keep routes thin, workflow state in feature hooks, requests in resource-owned API modules and shared native controls in `src/components/ui`. Preserve cancellation, safe drafts and uncertain-write recovery. Authentication is planned in the [Gold Team guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).
+Follow [architecture](architecture.md) and the four feature guides. Keep routes thin, workflow state in feature hooks, requests in resource-owned API modules and shared native controls in `src/components/ui`. Preserve cancellation, safe drafts and uncertain-write recovery. Authentication is implemented in `src/features/auth`; the backend contract remains documented in the [Gold Team guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).
+
+Native and local Docker launchers set `GOALSTATS_APP_ORIGIN` to the printed
+`http://127.0.0.1:<APP_PORT>` origin. Use that port with either loopback hostname
+for account and football mutations. Hosted configuration is separate.
+
+### Local account forms and loopback names
+
+Use either `http://127.0.0.1:<APP_PORT>` or `http://localhost:<APP_PORT>` consistently
+within one browser session. Cookies belong to each hostname separately; signing in
+on one does not sign in on the other. Development gateways accept only these two
+names on the configured listener port when browser Origin, Host and forwarded
+headers agree. CSRF is still mandatory. Production/Vercel use the exact configured
+public origin and do not enable this development alias rule.
+
+After launcher/environment changes, stop the foreground frontend with Ctrl-C and
+restart `make run`; hot reload does not reload the launcher's environment. A generic
+Next development process also handles these same-origin loopback requests when no
+explicit origin was supplied. Do not set a wildcard origin or change backend CORS.

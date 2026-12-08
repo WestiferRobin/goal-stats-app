@@ -1,9 +1,10 @@
+import { footballRequest } from "@/features/auth/api/session-state";
 import { decodeBacktest, type BacktestRequest } from "../domain/backtesting";
 
 export async function evaluateBacktest(request: BacktestRequest, signal: AbortSignal) {
   let response: Response;
   try {
-    response = await fetch("/api/football/evaluations/backtests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request), signal });
+    response = await footballRequest("/api/football/evaluations/backtests", { method: "POST", headers: { "Content-Type": "application/json", "X-GoalStats-CSRF": "1" }, body: JSON.stringify(request), signal });
   } catch (error) {
     if (signal.aborted) throw error;
     throw new Error("Evaluation service is unavailable. Please retry.");

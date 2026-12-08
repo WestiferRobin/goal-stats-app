@@ -114,7 +114,7 @@ for (const size of [4,8,16,32]) test(`real ${size}-team browser simulation prese
   await expect(page.getByText(`Most likely champion: ${result.data.predicted_champion}`,{exact:false})).toBeVisible();
   expect(result.data.most_common_final).not.toBeNull();
   const replay=await request.post(endpoint,{data:result.payload});expect(replay.status()).toBe(200);expect(await replay.json()).toEqual(result.data);
-  const direct=await request.post('http://127.0.0.1:5100/api/v1/competitions/simulate',{data:result.payload});expect(direct.status()).toBe(200);expect(await direct.json()).toEqual(result.data);
+  const direct=await request.post('http://127.0.0.1:5100/api/v1/competitions/simulate',{data:result.payload,headers:{Origin:'http://127.0.0.1:5100','X-GoalStats-CSRF':'1'}});expect(direct.status()).toBe(200);expect(await direct.json()).toEqual(result.data);
 });
 
 test('generated seed replays deterministically and edits invalidate prior results',async({page})=>{

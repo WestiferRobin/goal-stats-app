@@ -16,6 +16,7 @@ Configure these server-only values in the approved Vercel environment scope:
 ```dotenv
 FOOTBALL_API_BASE_URL=https://goal-stats-service.onrender.com
 SERVICE_API_TOKEN=<private matching Render credential>
+GOALSTATS_APP_ORIGIN=https://<approved-production-domain>
 ```
 
 The browser calls `/api/football/*`; the route handler reads the origin at request
@@ -42,11 +43,39 @@ React props, browser storage, URLs or logs for the token. Changes to Vercel vari
 require a new deployment. Validate actual function duration against the proxy's
 30-second upstream timeout and Render cold-start behavior before deployment.
 
-In the current unauthenticated application, visitors may preview, create/save and edit shared
-scenarios without accounts. Saved records are public and editable by other visitors;
-there is no individual ownership. Service authentication identifies Next.js, not the
-visitor. Repeated writes consume resources; no reliable distributed rate limiter has
-been verified. Existing request validation and the 32768-character body cap remain
-(the cap is checked after reading the body, not a streaming byte limit). Any required
-shared abuse enforcement is a separate deployment decision. User authentication and
-ownership remain future product work; no account framework is introduced here.
+Public catalog exploration, hypothetical previews, tournament simulation and backtesting
+do not require an end-user account. Saved scenarios and predictions require a valid
+session; Flask derives ownership from that session and hides other users’ and legacy
+ownerless records. The service token identifies Next.js, never the visitor.
+Credential attempts use PostgreSQL-backed limits across workers. Because the backend
+uses its connection address, a shared gateway can share an IP budget; validate expected
+traffic before release. Existing body limits and validation remain (body limits are
+checked after reading, not a streaming byte cap). General saved-write abuse quotas
+are not implemented by these credential limits.
+
+## Authentication gateway origin and cookies
+
+Both gateways require `X-GoalStats-CSRF: 1` and an exact `Origin` on mutations.
+Browser clients supply the custom header; the gateway validates it before adding
+it to the upstream request. Browser Origin and forwarding headers are not relayed
+to Flask. Only `goalstats_session` is forwarded, and only auth/private-record
+routes receive that cookie. `SERVICE_API_TOKEN` remains a server environment value;
+never expose it through a `NEXT_PUBLIC_*` variable or browser request.
+
+In production, the default trusted origin is the Next request URL origin. When a reverse proxy
+presents an internal URL to Next, set server environment `GOALSTATS_APP_ORIGIN`
+to the exact public origin, such as `https://goalstats.example.com` (no trailing
+slash or path). `X-Forwarded-Host` and `X-Forwarded-Proto`, when present, must each
+match it exactly; comma-separated values and RFC `Forwarded` are rejected. Configure
+the edge to replace these headers rather than accepting browser-supplied values.
+Unrelated forwarding headers and browser cookies are never forwarded upstream.
+
+The backend `/api/v1` session path maps to frontend `/api`, preserving HttpOnly,
+SameSite and Secure attributes. Its old `/api/v1/auth` deletion maps separately to
+`/api/auth`, so it cannot erase the new session. Logout expires both paths.
+Initial public previews remain unauthenticated; protected interactions require a session
+under the [approved access policy](access-policy.md). Operation and saved-record authorization belongs to the
+backend session owner, independently of the service token. Local full-stack certification passed on December 7, 2026. Hosted configuration
+and live verification remain required under a separately authorized release.
+
+Development-only loopback compatibility is described in [development](development.md#local-account-forms-and-loopback-names). It requires matching browser Origin and Host on the listener port; it is disabled for production and Vercel. It does not grant cross-origin browser access.

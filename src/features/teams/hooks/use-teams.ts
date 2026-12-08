@@ -2,8 +2,10 @@
 import { getTeamInsights, getTeams } from "@/features/teams/api/teams-api";
 import { parseInsights, parseTeams, type InsightsResponse, type Team } from "@/lib/football";
 import React from "react";
+import { useSessionUser } from "@/features/auth/api/session-state";
 
 export function useTeams() {
+  const user = useSessionUser();
   const [teams, setTeams] = React.useState<Team[]>([]);
 
   const [team1Id, setTeam1Id] = React.useState<number | "">("");
@@ -78,7 +80,7 @@ export function useTeams() {
   React.useEffect(() => {
     const controller = new AbortController();
     async function loadInsights() {
-      if (!team1Id || !team2Id || team1Id === team2Id) return;
+      if (!user || !team1Id || !team2Id || team1Id === team2Id) return;
       resetInsights();
       try {
         const params = new URLSearchParams({ team1_id: String(team1Id), team2_id: String(team2Id), limit: String(pageSize), offset: String(historyOffset) });
@@ -94,7 +96,7 @@ export function useTeams() {
     }
     void loadInsights();
     return () => controller.abort();
-  }, [team1Id, team2Id, insightsRefresh, historyOffset]);
+  }, [user, team1Id, team2Id, insightsRefresh, historyOffset]);
 
   const team1 =
     teams.find((team) => team.team_id === team1Id) ?? null;

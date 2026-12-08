@@ -16,13 +16,17 @@ const testWithStaticNetwork = test.extend<{ staticNetwork: void }>({
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/*", async route => {
       const url = new URL(route.request().url());
+      if (url.origin === new URL(baseURL!).origin && url.pathname === "/api/auth/me") {
+        expect(route.request().method()).toBe("GET");
+        return route.fulfill({status: 401, json: {detail: "Authentication is required."}});
+      }
       if (url.origin !== new URL(baseURL!).origin || url.pathname.startsWith("/api/")) {
         unexpected.push(url.href);
         await route.abort();
       } else await route.continue();
     });
     await use();
-    expect(unexpected, "Static pages must not request APIs or external services").toEqual([]);
+    expect(unexpected, "Static pages must not request feature APIs or external services").toEqual([]);
     expect(errors).toEqual([]);
   }, { auto: true }],
 });
@@ -94,10 +98,11 @@ testWithStaticNetwork("Project local deliverables and full-size diagram return u
     ["Database Product Document", "/deliverables/database-product-document.pdf", "application/pdf"],
     ["Open full-size ER diagram", "/images/goal-stats-er-diagram.png", "image/png"],
   ];
-  for (const [name, path, mime] of resources) {
+  const responses = await Promise.all(resources.map(([, path]) => request.get(path, { maxRedirects: 0 })));
+  for (const [index, [name, path, mime]] of resources.entries()) {
     await selectProjectHeading(page, name === "Open full-size ER diagram" ? "Database Design" : "Phase 1 Deliverables");
     await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
-    const response = await request.get(path, { maxRedirects: 0 });
+    const response = responses[index];
     expect(response.status(), path).toBe(200);
     expect(response.headers()["content-type"].split(";")[0], path).toBe(mime);
     expect((await response.body()).byteLength, path).toBeGreaterThan(0);

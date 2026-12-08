@@ -1,6 +1,7 @@
+import { footballRequest } from "@/features/auth/api/session-state";
 export async function footballJson(url: string, options: RequestInit): Promise<unknown> {
   let response: Response;
-  try { response = await fetch(url, options); }
+  try { response = await footballRequest(url, { ...options, headers: { ...options.headers, "X-GoalStats-CSRF": "1" } }); }
   catch (error) {
     if (options.signal?.aborted) throw error;
     throw new Error("Football service is unavailable. Please try again.");

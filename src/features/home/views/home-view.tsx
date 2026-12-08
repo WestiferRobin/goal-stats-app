@@ -1,17 +1,25 @@
+import type { ReactNode } from "react";
 import { PageLayout } from "@/components/layout/page-layout";
 import Link from "next/link";
 import styles from "./home-view.module.css";
 
-type HomeViewProps = { selectedId?: string; invalidSelection?: boolean };
+type HomeViewProps = {
+  selectedId?: string;
+  invalidSelection?: boolean;
+  accountControls?: ReactNode;
+};
 const cards = [
   ["Match Analysis", "Select teams, enter match states, and analyze the current scenario.", "/matches", "Explore Matches"],
   ["Team Exploration", "Compare teams, rankings, ratings, and available team data.", "/teams", "Compare teams →"],
   ["Match Predictions", "View win probabilities, likely scores, and prediction insights.", "/predictions", "View Predictions"],
   ["Analytics", "Explore model-estimated momentum and saved hypothetical prediction history.", "/analytics", "Explore Analytics"],
 ];
-export default function HomeView(_props: HomeViewProps = {}) {
- void _props;
- return <PageLayout currentPath="/" variant="home"><div className={styles.home}>
+export default function HomeView(props: HomeViewProps = {}) {
+  return <PageLayout
+    currentPath="/"
+    variant="home"
+    accountControls={props.accountControls}
+  ><div className={styles.home}>
   <div className={styles.introduction}><span>Women&apos;s football. A clearer perspective.</span><span>Historical records · Hypothetical scenarios · Model insights</span></div>
   <section className={styles.hero} aria-labelledby="home-title">
    <p className={styles.eyebrow}>Explore the game behind the score</p>

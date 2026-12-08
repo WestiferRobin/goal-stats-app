@@ -1,4 +1,5 @@
 "use client";
+import { isAuthenticated, sessionRevision } from "@/features/auth/api/session-state";
 import { createScenario, getScenario, getScenarios } from "@/features/matches/api/scenarios";
 import { generatePrediction, getPrediction, getPredictionHistory } from "@/features/predictions/api/predictions-api";
 import { isCatalogId, parsePredictionHistory, parsePreviewSession, parseSavedPrediction, parseScenario, parseScenarioInput, parseScenarios, previewPredictionView, previewStorageKey, routeId, savedPredictionView, type ScenarioRecord, type SavedPrediction as SnapshotRecord, type PredictionView as StoredPrediction } from "@/lib/football";
@@ -50,6 +51,7 @@ export function usePredictions() {
     const controller = new AbortController();
     async function initialize() {
       try {
+        if (!isAuthenticated()) return;
         const params = new URLSearchParams(window.location.search);
         const predictionId = routeId(params.get("prediction_id"));
         const requestedScenario = routeId(params.get("scenario_id"));
@@ -96,6 +98,7 @@ export function usePredictions() {
   React.useEffect(() => {
     const controller = new AbortController();
     async function discover() {
+      if (!isAuthenticated()) { setScenariosLoading(false); return; }
       setScenariosLoading(true); setScenariosError("");
       try {
         const response = await getScenarios(pageSize, scenarioOffset, { signal: controller.signal });
@@ -154,6 +157,9 @@ export function usePredictions() {
   function percentValue(value: number) { return `${Number(value).toFixed(1)}%`; }
 
   async function saveSnapshot() {
+    if (!isAuthenticated()) { setError("Log in to save scenarios and predictions. Public previews remain available."); return; }
+    const accountRevision = sessionRevision();
+    const stale = () => !mounted.current || accountRevision !== sessionRevision();
     if (savingRef.current || uncertain || (!result && !selectedScenario)) return;
     detailRequest.current?.abort();
     savingRef.current = true; setSaving(true); setError(""); setSaveMessage("");
@@ -171,6 +177,7 @@ export function usePredictions() {
         const response = await createScenario(input);
         status = response.status;
         const data = await response.json();
+        if (stale()) return;
         if (status !== 201) throw new Error(data?.detail || "Unable to create scenario.");
         const record = parseScenario(data);
         id = record.scenario_id;
@@ -187,6 +194,7 @@ export function usePredictions() {
       const response = await generatePrediction(id!);
       status = response.status;
       const data = await response.json();
+      if (stale()) return;
       if (status !== 201) throw new Error(data?.detail || "Unable to generate saved prediction.");
       const record = parseSavedPrediction(data);
       if (record.scenario_id !== id) throw new Error("Saved prediction belongs to another scenario.");
@@ -195,6 +203,7 @@ export function usePredictions() {
       setSaveMessage(`Prediction #${record.prediction_id} saved for scenario #${id}.`);
       loadHistory();
     } catch (err) {
+      if (stale()) return;
       const unknownOutcome = sent && (status === undefined || status >= 500 || (status >= 200 && status < 300));
       if (unknownOutcome) {
         setUncertain(stage);
@@ -227,6 +236,7 @@ export function usePredictions() {
   }
 
   return {
+    authenticated: isAuthenticated(),
     result,
     history,
     error,

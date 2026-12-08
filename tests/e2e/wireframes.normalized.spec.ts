@@ -80,6 +80,8 @@ test.describe.serial('populated visual review', () => {
       });
       for (const path of ['/', `/matches?scenario_id=${scenarioId}`, '/teams', `/predictions?prediction_id=${predictionId}`, `/analytics?prediction_id=${predictionId}`, '/about', '/blog', '/project']) {
         await page.goto(path);
+        // SSR markup can precede hydration; do not mutate image loading attributes until the client is ready.
+        await expect(page.getByRole('button', { name: 'Log out', exact: true })).toBeVisible();
         const slug = new URL(page.url()).pathname.slice(1) || 'home';
         if (slug === 'matches') {
           await expect(page.getByRole('spinbutton', { name: 'Minute', exact: true })).toHaveValue('70');

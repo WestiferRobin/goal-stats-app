@@ -19,6 +19,10 @@ export default defineConfig({
   reporter: mode === "normalized" ? [["list"], ["html", {outputFolder:"/artifacts/playwright-report",open:"never"}], ["json", {outputFile:"/artifacts/results.json"}]] : "list",
   use: {
     baseURL: process.env.APP_TEST_BASE_URL ?? "http://127.0.0.1:3000",
+    ...(mode === "normalized" ? {
+      storageState: "/tmp/goalstats-auth-state.json",
+      extraHTTPHeaders: {Origin: "http://127.0.0.1:3000", "X-GoalStats-CSRF": "1"},
+    } : {}),
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

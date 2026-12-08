@@ -1,3 +1,6 @@
+import { beforeEach as authenticateFixture } from "vitest";
+import { observeSession } from "@/features/auth/api/session-state";
+authenticateFixture(() => observeSession({user_id: 1, email: "fixture@example.test", created_at: "2026-12-07T00:00:00Z"}));
 import React from "react";
 import {afterEach,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";

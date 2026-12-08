@@ -20,6 +20,8 @@ PostgreSQL persistence, migrations and HTTP contracts.
 | About `/about` | Project scope, team portraits and author reflections |
 | Blog `/blog` | Complete attributed reflections and reading navigation |
 | Project `/project` | Usage, data model, resources and historical academic deliverables |
+| Login `/login` | Email/password login and session verification |
+| Register `/register` | Validated account creation and password confirmation |
 
 ## Technology Stack
 
@@ -57,7 +59,9 @@ make run
 Start the backend first. Setup preserves existing `.env.local` files and starts
 nothing. Backend startup prepares its local schema; frontend startup never manages
 backend infrastructure. Use the printed frontend URL (`APP_PORT` defaults to 3000).
-Native frontend configuration uses `FOOTBALL_API_BASE_URL=http://127.0.0.1:5100`.
+For a fully local stack, set `FOOTBALL_API_BASE_URL=http://127.0.0.1:5100`
+in `.env.local`; the example otherwise selects Render and requires its private
+service credential for mutations. Open the printed `http://127.0.0.1:<APP_PORT>` URL.
 Keep credentials private. Stop native servers with Ctrl+C.
 
 ## Development
@@ -81,7 +85,7 @@ and troubleshooting are in [development](docs/development.md).
 After dependencies are prepared, host checks are `npm run lint`, `npm run typecheck`,
 `npm run test:unit` and `npm run build`. `make _e2e` owns a disposable frontend for
 Home/Content/Demo browser checks. `make _e2e-normalized` exercises actual frontend,
-Flask and disposable PostgreSQL/Redis workflows, including populated visual captures.
+Flask and disposable PostgreSQL workflows, including populated visual captures.
 See [testing](docs/testing.md) for prerequisites, selection and safety boundaries.
 Dated evidence and its limitations are summarized in [testing](docs/testing.md#verification-evidence).
 
@@ -106,11 +110,13 @@ The accepted visual reference is `assets/goal-stats-wireframes.zip`, including L
 and Register; it is not runtime content or a complete interaction specification.
 The original PDFs in `public/deliverables/` and ER image are preserved **Phase 1**
 academic artifacts. Use the [current backend database description](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/database.md#current-schema)
-for the implemented 11-table schema. The wireframe ZIP is distributed separately; a Git clone does not contain it.
+for the implemented 13-table schema. The wireframe ZIP is distributed separately; a Git clone does not contain it.
 
 ## Project Status
 
-The eight views are implemented. `/demo` is a separate static historical reference.
-Authentication and private-record enforcement remain Tasks 13–14; saved records are
-currently shared. Research outputs retain their evidence limitations and are not
+All ten views are implemented. `/demo` is a separate static historical reference.
+Authentication and private-record enforcement are integrated. Saved scenarios and
+predictions require their owner’s session. Initial previews remain public; feature
+selections, filters, details and calculations require login. See the
+[approved guest access matrix](docs/access-policy.md). Research outputs retain their evidence limitations and are not
 proof of prospective prediction accuracy. See [remaining work](docs/TODO.md).

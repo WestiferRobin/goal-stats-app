@@ -65,7 +65,7 @@ images/resources. See the existing scripts before running infrastructure workflo
 
 No suite may execute under the retired football-live selector.
 Independent normalized certification must use an explicitly owned disposable Flask,
-PostgreSQL, Redis and frontend stack. Never send automated writes to development data.
+PostgreSQL and frontend stack. Never send automated writes to development data.
 
 ### Shared local lifecycle checks
 
@@ -105,7 +105,7 @@ No host Node or browser installation is used. Image dependency installation
 occurs only inside the disposable image. Existing Home/Demo suites remain unchanged.
 
 The runner creates a unique `goalstats-normalized-<UUID>` Docker network and labeled
-containers. PostgreSQL and Redis use tmpfs, no persistent volumes and **no published
+containers. PostgreSQL uses tmpfs, no persistent volumes and **no published
 host ports**. Flask and Next.js run on loopback inside the runner. The real Next.js
 proxy forwards to Flask; no service-token bypass is added to production policy.
 Next runs in development because the existing proxy permits local HTTP only in
@@ -115,7 +115,7 @@ browser interaction assertions; no assertion timeout is increased.
 
 No user-supplied database URL, backend URL, token, `.env.local`, Compose project or
 base URL is accepted. The launcher injects `NORMALIZED_SESSION`, `APP_ENV=test`, a
-unique `DATABASE_URL`, `REDIS_URL` and `FOOTBALL_API_BASE_URL` into its own runner.
+unique `DATABASE_URL` and `FOOTBALL_API_BASE_URL` into its own runner.
 The runner sets `APP_E2E_MODE=normalized` and `APP_TEST_BASE_URL=http://127.0.0.1:3000`.
 Do not invoke this mode against a manually supplied server. Its configuration and
 suite require an owned setup receipt. `PLAYWRIGHT_CHANNEL` is not needed; the image
@@ -192,20 +192,55 @@ summaries are retained in [testing.md](testing.md).
 
 Historical dependency-update baseline (not a current vulnerability scan): Next/eslint-config-next 16.4.6, React/React DOM 19.2.9, Vitest 4.1.12. Compatible lockfile refreshes patch sharp, source-map-js, Undici, Vite, Zod and brace-expansion. Seven moderate development-only audit entries remain in the TypeScript-ESLint/minimatch dependency chain; no production advisories were reported at that checkpoint. Do not force a minimatch major override or an ESLint major migration to suppress them. Recheck npm audit before release.
 
-## Planned authentication acceptance
+## Focused authentication integration
 
-Tasks 13–14 must add registration/login/logout, session verification/expiry and guest,
-User A and User B isolation tests through the real gateway/backend. Verify server
-revocation, direct unauthorized object access, account-switch cache clearing and no
-automatic replay of uncertain writes. Extend existing tests and normalized selection;
-do not replace safety guards or claim these tests already exist. The backend
-[testing guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/testing.md) owns its database,
-migration and coverage requirements. See [TODO](TODO.md) and the
-[implementation guide](https://github.com/WestiferRobin/goal-stats-service/blob/master/docs/development.md#gold-team-implementation-guide).
+Run `PLAYWRIGHT_CHANNEL=chrome python3 scripts/test-auth.py` with the installed
+Node/npm dependencies, Chrome, Docker and the sibling backend's `.venv`.
+Omit the channel when the locked Playwright Chromium is installed. No packages
+are installed by this runner. It is separate from final normalized certification.
+
+The runner snapshots the current frontend into its own temporary directory,
+uses a uniquely named/labeled PostgreSQL container with tmpfs storage and a
+random loopback port, applies migrations to an empty owned database, and starts
+owned Flask and Next child processes. It does not load a frontend private env file,
+write backend application code, target development data, stop existing servers,
+or delete preexisting containers/volumes/worktrees. Cleanup verifies container
+ownership, stops only its child processes and checks existing volume preservation.
+Logs, screenshots, traces and repository/cleanup receipts are retained in
+`artifacts/auth-<UUID>/`. Temporary source/dependency copies are removed afterward.
+
+Coverage includes real guest previews, registration/login/logout, refresh/session
+cookies, expiration, User A/User B record isolation, ownerless scenarios and
+predictions, rejected CSRF/forwarding, cross-tab private-state clearing and an
+actual committed generation whose response is lost. That lost-response case
+checks persistence, refresh recovery and no automatic mutation replay. Mobile
+password controls and signed-in layouts are measured at 320–1440px. The runner
+also performs a production build and the default Home/Content/Demo browser suite.
+Unit tests separately cover forged headers, cookie allowlisting, stale responses,
+sanitized status handling and recovery markers retained across service outages.
+
+Static page browser tests permit only the new read-only `/api/auth/me` account
+check in addition to their previous asset/network rules. Existing feature and
+mutation restrictions remain. The normalized runner now creates a test account,
+uses its session for seeded records and browser storage state, and supplies CSRF
+headers on explicit test-client mutations. Full normalized execution is deferred;
+fixture adaptation alone is not evidence that the complete suite passes. Obsolete
+Redis startup/configuration and cache cleanup were removed to match the backend.
 
 ## Verification evidence
 
 These are dated observations, not a certification of this checkout or a hosted deployment.
+December 7, 2026 focused integration passed: 535 Vitest tests in 36 suites;
+ESLint; Next type generation/TypeScript; production Turbopack build; five real
+PostgreSQL/Flask/Next auth integration/browser cases; and 36 default
+Home/Content/Demo browser cases. Additional checks passed: 52 Node lifecycle/config
+checks, 11 normalized-runner safety checks and two Compose configuration checks.
+No retries or weakened assertions were used. The final focused runner receipt is
+`artifacts/auth-61f536f842f44c3bb609d6ec53836578/`; its cleanup receipt confirms
+owned child/container cleanup and preservation of existing volumes. Chrome was
+used because this host lacks the locked Playwright Chromium revision. Full final
+normalized certification and hosted deployment verification were not run.
+
 Full original reports, including uncommitted additions, are preserved in the separate
 `goalstats-handoff-evidence-2026-12-03/documentation-before-consolidation.zip` handoff bundle.
 It is not part of a fresh clone; retain it alongside the existing logs, screenshots and cleanup receipts.
@@ -219,3 +254,79 @@ The accepted wireframe ZIP SHA-256 is `892d4ac9b0cafa61d9cadf100a9a29b17d5ed945d
 Older asset hashes in original reports describe earlier baselines, not replacements for these accepted files.
 
 The final December 2 run also passed 52 Node lifecycle/configuration checks, 11 runner-safety checks, two Compose checks, Docker tooling/runtime builds and actual context exclusion of distribution assets/private configuration. Native startup returned HTTP 200 for eight routes and fourteen assets. All 48 real backtest calls returned 200 with logged durations 0.022–4.2 seconds. Installed Compose was 5.8.1; configuration compatibility tests do not establish execution on Compose 2.22. Real persisted create/PATCH responses were lost deliberately and reconciled without automatic write replay. These observations do not replace future runtime verification.
+
+## Final full-stack certification — December 7, 2026
+
+The integrated application passed local semester-submission certification. Backend:
+2,034 tests in `make test`; 2,039 in full `make certify` (1,489 unit + 550 integration,
+zero skipped), with 96.257095% combined statement/branch coverage against the unchanged
+95% gate. Frontend: 535 unit/component tests, 52 lifecycle/configuration checks,
+11 runner-safety checks, two Compose checks, lint, typecheck and production builds;
+54 normalized browser cases, five real-account browser cases and 36 default browser
+cases. Default and unit reruns are overlapping regressions, not additional unique cases.
+
+The normalized Next process now declares its exact trusted loopback origin; isolated
+Home/default browser fixtures declare a guest session. These fixture corrections do
+not weaken origin, CSRF, authentication or coverage checks. The pinned-source backend
+acceptance test retains real owner/session continuity across imports and restart.
+Ten-view captures cover 320, 390, 768 and 1440px. All databases were owned disposable
+PostgreSQL fixtures; no production database was connected.
+
+The sibling `goalstats-full-certification-2026-12-07/` directory contains `report.html`,
+raw logs, exact counts, execution/UTC timings, coverage JSON/XML/JUnit, 40 primary
+screenshots and cleanup/source-preservation receipts. Failed diagnostic attempts remain
+in the report, including the external Docker Desktop interruption and corrected test
+setup failures. This evidence is local and is not a hosted deployment attestation.
+
+## Registration origin regression — December 7, 2026
+
+The native Next development server can normalize `request.url` to `localhost`
+while a browser uses `127.0.0.1`. Previous focused authentication runs supplied
+`GOALSTATS_APP_ORIGIN` explicitly and used only one hostname, masking this mismatch.
+The local launcher fix alone did not change the environment of already-running
+servers and did not cover both browser hostnames.
+
+`PLAYWRIGHT_CHANNEL=chrome python3 scripts/test-auth.py` now exercises real
+PostgreSQL-backed authentication without a runner-supplied origin, both loopback
+hostnames, and a restart through the actual `make run` launcher. Set the channel
+only when using installed Chrome; otherwise install the pinned Playwright browser.
+The additional browser script submits real forms, refreshes the session, logs out,
+and verifies missing CSRF, forged forwarding headers and cross-origin requests fail.
+
+`PLAYWRIGHT_CHANNEL=chrome python3 scripts/test-auth-production.py` builds the
+current frontend runtime and sibling backend runtime images and runs production-mode
+Next/Flask against a new PostgreSQL database on an owned Docker network. An ephemeral
+HTTPS test edge and certificate exercise the strict public-origin policy, server-only
+service token, trusted HTTPS upstream and Secure session cookie. Test hostnames map
+only inside that network/browser process. Browser acceptance of the ephemeral test
+certificate is confined to this runner; Node verifies the upstream using the supplied
+test CA. Database TLS/provider configuration is outside this transport regression.
+No existing database, container or volume is modified. The runner records build,
+migration, browser, server and cleanup evidence under `artifacts/goalstats-origin-*`.
+
+The original full certification evidence remains historical. Regression evidence is
+in sibling `goalstats-registration-fix-2026-12-07/`; see its report for final results.
+
+## Guest access regression coverage — December 7, 2026
+
+The [approved policy](access-policy.md) replaces anonymous feature interactions with
+public initial previews. Backend router tests use real PostgreSQL sessions for
+protected contract cases; fresh clients verify 401 and unchanged database snapshots.
+Query budgets include two read-only session/user queries while retaining the existing
+domain query limits. Frontend unit fixtures explicitly authenticate interaction cases.
+Real browser tests cover all ten public entry views, disabled guest controls, direct
+Flask/gateway denial, authenticated controls, keyboard protection, session expiration,
+and cross-tab logout. Existing ownership and uncertain-write assertions remain.
+Run the existing owned authentication runner with Node 24: python3 scripts/test-auth.py
+from goal-stats-app. It provisions only disposable owned data. The normalized runner
+additionally exercises authenticated comparisons, prediction workflows, tournaments
+and backtests against historical data. No test timeouts or assertions are relaxed.
+
+
+Workspace correction coverage adds `tests/auth/workspace-boundary.spec.ts`: native
+inert focus exclusion, mouse/keyboard/touch input, 32 responsive guest/auth captures,
+all-ten-view account navigation, delayed verification, unavailable-state recovery,
+populated conditional controls, cross-tab clearing and preservation of typed public
+forms. The normalized outage case stops only its owned Flask process and checks the
+public shell and locked workspace in all four views before restarting it. Fault-injected
+revalidation tests complement that real outage; neither substitutes for backend security.

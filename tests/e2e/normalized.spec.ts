@@ -182,18 +182,27 @@ test('rejected creation and lost generation response preserve retry safeguards',
  expect(await api(request,`scenarios/${scenarioId}/predictions`)).toHaveLength(1);expect(generated).toBe(1);
 });
 
-test('backend outage recovers without empty-data claims; invalid inputs are rejected',async({page,request})=>{
+test('backend outage fails closed and recovers without empty-data claims; invalid inputs are rejected',async({page,request})=>{
  // This PID belongs to the server spawned in this isolated runner, never a host process.
  const pid=Number(readFileSync('/tmp/normalized-flask.pid','utf8'));process.kill(pid,'SIGTERM');
  try{
-  await page.goto('/teams');await expect(page.getByRole('main').getByText(/Football service is unavailable/)).toBeVisible();await expect(page.getByText(/No teams are available/)).toHaveCount(0);await page.screenshot({path:'/artifacts/teams-read-error.png',fullPage:true});
+  for (const view of ['/matches','/predictions','/analytics','/teams']) {
+   await page.goto(view);
+   await expect(page.getByRole('alert').filter({hasText:'Account unavailable. Workspace locked.'})).toBeVisible();
+   await expect(page.locator('[data-protected-workspace]')).toHaveAttribute('inert','');
+   await expect(page.locator('header.application-header')).toBeVisible();
+   await expect(page.locator('footer')).toBeVisible();
+   await expect(page.locator('main h1')).toBeVisible();
+   await expect(page.getByText(/No teams are available/)).toHaveCount(0);
+   await page.screenshot({path:`/artifacts/${view.slice(1)}-read-error.png`,fullPage:true});
+  }
  }finally{
   const fd=openSync('/artifacts/flask-recovery.log','a');
   const child=spawn('python',['-m','gunicorn','--chdir','/service','--bind','127.0.0.1:5100','--workers','1','main:create_app()'],{env:process.env,stdio:['ignore',fd,fd]});closeSync(fd);
   expect(child.pid).toBeDefined();writeFileSync('/tmp/normalized-flask.pid',String(child.pid));
   await expect.poll(async()=>{try{return (await request.get('http://127.0.0.1:5100/ready')).status();}catch{return 0;}},{timeout:15000}).toBe(200);
  }
- await page.getByRole('button',{name:'Retry teams',exact:true}).click();await expect(page.getByRole('combobox',{name:'Team 1',exact:true}).locator('option')).toHaveCount(44);await page.screenshot({path:'/artifacts/teams-in-page-recovery.png',fullPage:true});
+ await page.getByRole('button',{name:'Retry account check',exact:true}).click();await expect(page.getByRole('combobox',{name:'Team 1',exact:true}).locator('option')).toHaveCount(44);await page.screenshot({path:'/artifacts/teams-in-page-recovery.png',fullPage:true});
  const response=await request.post('/api/football/predictions/preview',{data:{...fixtures[0].request,team1_id:owned.teams.China,team2_id:owned.teams.Norway,match_minute:121}});
  expect(response.status()).toBe(400);
 });
@@ -224,6 +233,7 @@ test('shared pink actions meet normal-text contrast in every enabled state',asyn
   await page.setViewportSize({width,height:900});
   for(const route of ['/','/project','/matches','/predictions','/analytics']) {
    await page.goto(route);
+   await expect(page.getByRole('button',{name:'Log out',exact:true})).toBeVisible();
    for(const action of await page.locator('.goalstats-primary:visible').all()) {
     if(await action.isDisabled()) continue; // Inactive controls are exempt; existing disabled opacity is intentional.
     const check=async()=>{

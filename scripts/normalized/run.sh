@@ -15,7 +15,7 @@ npm run build
 python -m gunicorn --chdir /service --bind 127.0.0.1:5100 --workers 1 'main:create_app()' > /artifacts/flask.log 2>&1 &
 flask_pid=$!
 echo "$flask_pid" > /tmp/normalized-flask.pid
-node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3000 > /artifacts/next.log 2>&1 &
+GOALSTATS_APP_ORIGIN=http://127.0.0.1:3000 node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3000 > /artifacts/next.log 2>&1 &
 next_pid=$!
 trap 'kill "$next_pid" "$flask_pid" 2>/dev/null || true; wait "$next_pid" "$flask_pid" 2>/dev/null || true' EXIT
 python -B scripts/normalized/wait.py

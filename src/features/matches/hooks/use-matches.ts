@@ -1,4 +1,5 @@
 "use client";
+import { isAuthenticated } from "@/features/auth/api/session-state";
 import { getCompetitions, getMatches } from "@/features/matches/api/catalog";
 import { getScenario, updateScenario as patchScenario } from "@/features/matches/api/scenarios";
 import { previewPrediction } from "@/features/predictions/api/predictions-api";
@@ -166,6 +167,7 @@ export function useMatches() {
     const controller = new AbortController();
     async function reopen() {      
 try {
+        if (!isAuthenticated()) return;
         const params = new URLSearchParams(window.location.search), id = routeId(params.get("scenario_id"));
         if (id) { const response = await getScenario(id, { signal: controller.signal }); const data = await response.json(); if (!response.ok) throw new Error(data?.detail || "Unable to reopen scenario."); const record = parseScenario(data); if (record.scenario_id !== id) throw new Error("Invalid scenario identity."); if (controller.signal.aborted) return; restoreInputs(record); setSavedScenario(record); }
         else if (params.get("preview") === "1") { const stored = sessionStorage.getItem(previewStorageKey); if (!stored) throw new Error("No unsaved preview is available."); restoreInputs(parsePreviewSession(JSON.parse(stored)).input); }
@@ -322,7 +324,7 @@ try {
   }
 
   async function updateScenario() {
-    if (!savedScenario || submitting.current || patchUncertain) return;
+    if (!savedScenario || submitting.current || patchUncertain || catalogLoading || catalogError || teams.length < 2) return;
     submitting.current = true; setLoading(true); setError(""); setScenarioMessage(""); let sent = false;
     try {      
 const input = formInput(), patch = scenarioPatch(savedScenario, input); if (!Object.keys(patch).length) { setScenarioMessage("No match-state changes to save."); return; }

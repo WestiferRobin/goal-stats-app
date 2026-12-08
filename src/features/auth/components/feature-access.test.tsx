@@ -1,0 +1,32 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { FeatureAccess } from "./feature-access";
+import { observeSession } from "../api/session-state";
+const user = {user_id: 1, email: "a@example.test", created_at: "2026-12-07T00:00:00Z"};
+beforeEach(() => observeSession(null));
+afterEach(cleanup);
+it("keeps a guest preview and explicit account links while blocking feature actions", () => {
+  const change = vi.fn(), run = vi.fn();
+  render(<FeatureAccess><h1>Preview</h1><input aria-label="Team selection" onChange={change}/><button onClick={run}>Calculate</button><a href="/matches?scenario_id=1">Open detail</a></FeatureAccess>);
+  expect(screen.getByRole("heading", {name: "Preview"})).toBeTruthy();
+  expect(screen.getByRole("link", {name: "Log in"}).getAttribute("href")).toBe("/login");
+  expect(screen.getByRole("link", {name: "Register"}).getAttribute("href")).toBe("/register");
+  expect(screen.getByRole("button", {name: "Calculate"}).closest("fieldset")?.disabled).toBe(true);
+  expect(screen.getByRole("button", {name: "Calculate"}).matches(":disabled")).toBe(true);
+  expect(run).not.toHaveBeenCalled();
+  expect(screen.getByRole("link", {name: "Open detail"}).closest("[inert]")).not.toBeNull();
+  expect(screen.getByRole("link", {name: "Log in"}).closest("[inert]")).toBeNull();
+});
+it("unlocks for a verified user and immediately relocks on logout or expiry", () => {
+  const run = vi.fn();
+  render(<FeatureAccess><button onClick={run}>Calculate</button></FeatureAccess>);
+  act(() => observeSession(user));
+  fireEvent.click(screen.getByRole("button", {name: "Calculate"}));
+  expect(run).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Preview only. Log in to use this workspace.")).toBeNull();
+  act(() => observeSession(null));
+  expect(screen.getByRole("button", {name: "Calculate"}).matches(":disabled")).toBe(true);
+  expect(screen.getByRole("button", {name: "Calculate"}).closest("[inert]")).not.toBeNull();
+  expect(run).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("Preview only. Log in to use this workspace.")).toBeTruthy();
+});

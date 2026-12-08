@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { useTeams } from "../hooks/use-teams";
@@ -7,17 +8,26 @@ import { TeamSelection } from "../components/team-selection";
 
 import { PageLayout } from "@/components/layout/page-layout";
 
-export default function TeamsView() {
+export default function TeamsView({
+  accountControls,
+}: {
+  accountControls?: ReactNode;
+} = {}) {
   const controller = useTeams();
   const { teams, loading, error } = controller;
 
   return (
-    <PageLayout currentPath="/teams" variant="analysis">
+    <PageLayout
+  currentPath="/teams"
+  variant="analysis"
+  accountControls={accountControls}
+  heading={<header className="data-heading"><p className="information-eyebrow">Team exploration</p><h1>Two teams. One clear comparison.</h1><p>Explore rankings, experimental ratings and imported Women’s World Cup history.</p></header>}
+>
 
       <section className="data-workspace teams-workspace">
 
         <div className="relative z-10">
-          <header className="data-heading"><p className="information-eyebrow">Team exploration</p><h1>Two teams. One clear comparison.</h1><p>Explore rankings, experimental ratings and imported Women’s World Cup history.</p></header>
+
           {loading && (
             <Feedback role="status" className="mt-6">
               Loading teams...

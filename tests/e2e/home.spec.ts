@@ -1,10 +1,25 @@
 import { expect, test } from "@playwright/test";
 
+// This isolated suite stubs football data and runs without a backend. Account transitions
+// and service failures are exercised against the real service in tests/auth.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/auth/me", route => {
+    expect(route.request().method()).toBe("GET");
+    return route.fulfill({status: 401, json: {detail: "Authentication is required."}});
+  });
+});
+
 const homeHeading = "Every match has a story. Make sense of yours.";
-test("Home retains its hero and feature cards without backend or legacy requests", async ({ page }) => {
+test("Home retains its hero and feature cards without football or legacy requests", async ({ page }) => {
   const calls: string[] = [], errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.route(/\/(?:items|actions)(?:[/?]|$)|\/api\//, async route => { calls.push(route.request().url()); await route.abort(); });
+  await page.route(/\/(?:items|actions)(?:[/?]|$)|\/api\//, async route => {
+    if (new URL(route.request().url()).pathname === "/api/auth/me") {
+      expect(route.request().method()).toBe("GET");
+      return route.fulfill({status: 401, json: {detail: "Authentication is required."}});
+    }
+    calls.push(route.request().url()); await route.abort();
+  });
   await page.goto("/?item=invalid");
   await expect(page).toHaveTitle("GoalStats");
   await expect(page.getByRole("heading", { level: 1, name: homeHeading })).toBeVisible();
@@ -53,13 +68,17 @@ for (const width of [320, 375, 768, 1280]) {
   });
 }
 
-test("all eight pages compose the shared shell without introducing account or mutation requests", async ({ page }) => {
+test("all eight pages compose the shared shell with read-only account checks and no mutation requests", async ({ page }) => {
   await page.route("**/api/football/**", async route => {
     expect(route.request().method()).toBe("GET");
     await route.fulfill({ json: [] });
   });
   for (const path of ["/", "/matches", "/teams", "/predictions", "/analytics", "/about", "/blog", "/project"]) {
-    await page.goto(path);
+    // Wait for the client account check, not unrelated image downloads, before inspecting the shell.
+    await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === "/api/auth/me" && response.request().method() === "GET"),
+      page.goto(path, {waitUntil: "domcontentloaded"}),
+    ]);
     await expect(page.getByRole("main")).toHaveCount(1);
     await expect(page.getByRole("banner")).toHaveCount(1);
     await expect(page.getByRole("contentinfo")).toHaveCount(1);
@@ -117,6 +136,8 @@ for (const width of [1440, 768, 390, 320]) {
 }
 
 test('Matches retries competition/history reads in place and announces validation without writes',async({page})=>{
+ // This case exercises protected controls; retain guest fixtures for public-page cases.
+ await page.route('**/api/auth/me', route => route.fulfill({json:{user_id:1,email:'fixture@example.test',created_at:'2026-12-07T00:00:00Z'}}));
  const teams=[1,2].map((id)=>({team_id:id,name:id===1?'China':'Norway',category:'women_senior_national',offense:null,defense:null,form:null,star_power:null,clutch:null,fifa_rank:null,ranking_date:null,prediction_ready:false}));
  let competitions=0,history=0,competitionUnavailable=true,historyUnavailable=true;const methods:string[]=[];
  await page.route('**/api/football/**',async route=>{
@@ -142,7 +163,7 @@ for (const width of [1440, 768, 390, 320]) test(`sticky shared header and cleara
   await page.setViewportSize({ width, height: 1000 });
   await page.route('**/api/football/**', route => route.fulfill({ json: [] }));
   for (const [name, path] of [['Home','/'],['Matches','/matches'],['Teams','/teams'],['Predictions','/predictions'],['Analytics','/analytics'],['About','/about'],['Blog','/blog'],['Project','/project']]) {
-    await page.goto(path); await page.waitForLoadState('networkidle');
+    await page.goto(path); // The assertions below wait for the required rendered state.
     const header = page.getByRole('banner');
     await expect(header).toHaveCSS('position', 'sticky'); await expect(header).toHaveCSS('z-index', '20');
     await expect(header.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');

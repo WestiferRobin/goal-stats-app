@@ -1,3 +1,4 @@
+import { footballRequest } from "@/features/auth/api/session-state";
 import { isCatalogId, parseTeamSummary, parseTeamSummaryFilters, type TeamSummary, type TeamSummaryFilters } from "@/lib/football";
 
 export async function getTeamSummary(teamId: number, filters: Partial<TeamSummaryFilters> = {}, signal?: AbortSignal): Promise<TeamSummary> {
@@ -6,7 +7,7 @@ export async function getTeamSummary(teamId: number, filters: Partial<TeamSummar
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(scope)) if (value !== null) params.set(key, String(value));
   const query = params.size ? `?${params}` : "";
-  const response = await fetch(`/api/football/catalog/teams/${teamId}/summary${query}`, { signal });
+  const response = await footballRequest(`/api/football/catalog/teams/${teamId}/summary${query}`, { signal });
   const data: unknown = await response.json();
   if (!response.ok) {
     const detail = data && typeof data === "object" && "detail" in data && typeof data.detail === "string" ? data.detail : "Unable to load historical summary.";

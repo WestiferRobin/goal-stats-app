@@ -18,6 +18,7 @@ test('native configuration preserves the file and selects explicit port and host
   assert.equal(env.APP_PORT, '3001');
   assert.equal(env.FOOTBALL_API_BASE_URL, 'http://127.0.0.1:5100');
   assert.equal(env.GOALSTATS_LOCAL_DOCKER, '');
+  assert.equal(env.GOALSTATS_APP_ORIGIN, 'http://127.0.0.1:3001');
   assert.deepEqual(readFileSync(join(root, '.env.local')), before);
 });
 test('conflicting inherited configuration fails without printing its value', t => {
@@ -64,5 +65,11 @@ test('native remote HTTPS remains explicit and cannot inherit Docker authorizati
   const env = configuration(root, { GOALSTATS_LOCAL_DOCKER: '1' });
   assert.equal(env.FOOTBALL_API_BASE_URL, 'https://backend.example.invalid');
   assert.equal(env.GOALSTATS_LOCAL_DOCKER, '');
+  assert.equal(env.GOALSTATS_APP_ORIGIN, 'http://127.0.0.1:3001');
   assert.equal(env.NODE_ENV, 'development');
+});
+
+test('native origin follows the printed listener, not inherited or file proxy values', t => {
+  const root = fixture(t, 'GOALSTATS_APP_ORIGIN=https://wrong.example.test\n');
+  assert.equal(configuration(root, {GOALSTATS_APP_ORIGIN: 'https://other.example.test'}).GOALSTATS_APP_ORIGIN, 'http://127.0.0.1:3001');
 });
