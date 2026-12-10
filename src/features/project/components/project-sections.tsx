@@ -1,4 +1,5 @@
 import Image from "next/image";
+import architectureDiagram from "../../../../public/images/phase-2/system-architecture.png";
 import { WorkspacePanel } from "@/components/layout/feature-workspace";
 import { ApprovedCopy } from "./approved-copy";
 import content from "../phase-two-content.json";
@@ -34,7 +35,7 @@ export function projectSections() {
     </WorkspacePanel>},
     {id: "technology", label: "Technology", content: <WorkspacePanel label="Technology documentation" scroll>
       <h2>System Architecture</h2><ApprovedCopy paragraphs={content.architecture} />
-      <Image src="/images/phase-2/system-architecture.png" alt="GoalStats logical architecture: browser, Next.js gateway, Flask API, services, calculation engine and PostgreSQL" width={1710} height={1075} sizes="(max-width: 767px) 100vw, 1100px" className="h-auto w-full bg-white" />
+      <Image src={architectureDiagram} alt="GoalStats logical architecture: browser, Next.js gateway, Flask API, services, calculation engine and PostgreSQL" width={1710} height={1075} sizes="(max-width: 767px) 100vw, 1100px" className="h-auto w-full bg-white" />
     </WorkspacePanel>},
     {id: "deliverables", label: "Deliverables & credits", hashes: ["phase-1-deliverables", "phase-2-deliverables"], content: <WorkspacePanel label="Deliverables and credits documentation" scroll>
       <section id="phase-1-deliverables" aria-labelledby="historical-deliverables-heading">
